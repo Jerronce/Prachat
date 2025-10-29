@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Prachat - Your Personal AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Firebase & AI Setup -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc, addDoc, collection, onSnapshot, query, where, orderBy, updateDoc, deleteDoc, serverTimestamp, writeBatch, Timestamp, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        
+        // YOUR FIREBASE CONFIGURATION
+        const firebaseConfig = {
+          apiKey: "AIzaSyBQVswynozuUozwE_mLzALU12Pjmo4XjKo",
+          authDomain: "myprachatai.firebaseapp.com",
+          projectId: "myprachatai",
+          storageBucket: "myprachatai.appspot.com",
+          messagingSenderId: "568599550815",
+          appId: "1:568599550815:web:af6ebd9c75308aabd6b4ea"
+        };
+        
+        // YOUR GOOGLE AI STUDIO API KEY
+        const geminiApiKey = "AIzaSyDmy0tvDiaAy4mDdPORemld9JOyx1ASO8Q";
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const auth = getAuth(app);
+            // IMPORTANT: Pass the geminiApiKey to the global services
+            window.firebaseServices = { db, auth, firestore: { doc, setDoc, getDoc, addDoc, collection, onSnapshot, query, where, orderBy, updateDoc, deleteDoc, serverTimestamp, writeBatch, Timestamp, getDocs }, geminiApiKey };
+            
+            onAuthStateChanged(auth, user => {
+                const loadingText = document.getElementById('app-loading-text');
+                if (user) {
+                    loadingText.textContent = 'Authenticated. Loading data...';
+                    document.dispatchEvent(new CustomEvent('firebase-ready', { detail: { userId: user.uid } }));
+                } else {
+                    loadingText.textContent = 'Authenticating...';
+                    signInAnonymously(auth).catch(err => {
+                        console.error("Anonymous sign-in failed. Have you enabled it in the Firebase Console?", err);
+                        loadingText.textContent = 'Authentication Failed. Check Console.';
+                    });
+                }
+            });
+        } catch (error) {
+            console.error("Firebase initialization failed:", error);
+            document.getElementById('app-loading-text').textContent = 'Initialization Failed. Is your config correct?';
+        }
+    </script>
+    
+    <style>
+        :root {
+            --bg-dark: #0c0c0c; --text-dark: #f0f0f0; --border-dark: #2a2a2a; --panel-dark: #161616; --hover-dark: #222; --subtext-dark: #888;
+            --bg-light: #f9fafb; --text-light: #111827; --border-light: #e5e7eb; --panel-light: #ffffff; --hover-light: #f3f4f6; --subtext-light: #6b7280;
+        }
+        html.dark { color-scheme: dark; } html.light { color-scheme: light; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-light); transition: background-color 0.3s, color 0.3s; -webkit-tap-highlight-color: transparent; }
+        html.dark body { background-color: var(--bg-dark); color: var(--text-dark); }
+        .themed-bg { background-color: var(--bg-light); } html.dark .themed-bg { background-color: var(--bg-dark); }
+        .themed-text { color: var(--text-light); } html.dark .themed-text { color: var(--text-dark); }
+        .themed-border { border-color: var(--border-light); } html.dark .themed-border { border-color: var(--border-dark); }
+        .themed-panel-bg { background-color: var(--panel-light); } html.dark .themed-panel-bg { background-color: var(--panel-dark); }
+        .themed-hover-bg:hover { background-color: var(--hover-light); } html.dark .themed-hover-bg:hover { background-color: var(--hover-dark); }
+        .themed-subtext { color: var(--subtext-light); } html.dark .themed-subtext { color: var(--subtext-dark); }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background-color: #9ca3af; border-radius: 3px; }
+        html.dark ::-webkit-scrollbar-thumb { background-color: #4b5563; }
+        #side-panel { transition: transform 0.3s ease-in-out; }
+        .translate-x-full { transform: translateX(100%); } .translate-x-0 { transform: translateX(0); }
+        .typing-indicator span { height: 8px; width: 8px; border-radius: 50%; display: inline-block; animation: bounce 1.4s infinite ease-in-out both; background-color: var(--subtext-light); }
+        html.dark .typing-indicator span { background-color: var(--subtext-dark); }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; } .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); } }
+        .switch { position: relative; display: inline-block; width: 40px; height: 24px; } .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #4f46e5; } input:checked + .slider:before { transform: translateX(16px); }
+        .mic-active { color: #ef4444 !important; }
+        .chat-bubble { max-width: 80%; width: fit-content; word-wrap: break-word; }
+        .chat-bubble.user { background-color: #4f46e5; color: white; align-self: flex-end; }
+        .chat-bubble.model { background-color: var(--panel-light); border: 1px solid var(--border-light); align-self: flex-start; } 
+        html.dark .chat-bubble.model { background-color: var(--panel-dark); border-color: var(--border-dark); }
+        .chat-img { max-width: 250px; max-height: 250px; border-radius: 0.75rem; object-fit: cover; cursor: pointer; }
+        .generated-img { max-width: 100%; border-radius: 0.75rem; }
+    </style>
+</head>
+<body class="themed-bg themed-text overflow-hidden antialiased">
+    <div id="app-loading" class="fixed inset-0 flex items-center justify-center themed-bg z-[100] transition-opacity duration-300">
+        <div class="text-center">
+            <h1 class="text-5xl font-bold themed-subtext">Prachat</h1>
+            <p id="app-loading-text" class="mt-4 themed-subtext">Initializing...</p>
+        </div>
+    </div>
+    <div id="app-container" class="relative h-screen w-screen flex flex-col opacity-0 transition-opacity duration-300">
+        <div id="chat-screen" class="flex flex-col h-full w-full">
+             <header class="p-4 themed-border border-b flex justify-between items-center flex-shrink-0">
+                <button id="menu-btn" class="p-2 rounded-full themed-hover-bg"><i class="fa-solid fa-bars text-xl"></i></button>
+                <h2 id="chat-title" class="text-lg font-semibold truncate px-2">New Chat</h2>
+                <button id="new-chat-btn" class="p-2 rounded-full themed-hover-bg"><i class="fa-solid fa-plus text-xl"></i></button>
+            </header>
+            <main id="chat-container" class="flex-grow p-4 md:p-6 overflow-y-auto flex flex-col space-y-4"></main>
+            <div id="file-preview-container" class="px-4 pt-2 flex flex-wrap gap-2"></div>
+            <footer class="p-4 flex-shrink-0">
+                <form id="chat-form" class="themed-panel-bg rounded-2xl p-2 flex items-center gap-2 border themed-border shadow-lg">
+                    <input type="file" id="file-input" class="hidden" multiple accept="image/*,video/*,application/pdf,text/plain,.py,.js,.html,.css,.ipynb">
+                    <button type="button" id="attach-file-btn" class="p-2 rounded-full themed-hover-bg"><i class="fa-solid fa-paperclip text-xl themed-subtext"></i></button>
+                    <input type="text" id="message-input" placeholder="Message Prachat..." class="w-full bg-transparent focus:outline-none px-2 text-base" autocomplete="off" disabled>
+                    <button type="button" id="mic-btn" class="p-2 rounded-full themed-hover-bg"><i id="mic-icon" class="fa-solid fa-microphone text-xl themed-subtext"></i></button>
+                    <button type="submit" id="send-btn" class="p-2 w-10 h-10 flex items-center justify-center cursor-pointer rounded-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-arrow-up text-xl"></i>
+                    </button>
+                </form>
+            </footer>
+        </div>
+        <div id="side-panel" class="fixed top-0 right-0 h-full w-full max-w-md themed-panel-bg shadow-2xl translate-x-full z-50 flex flex-col border-l themed-border">
+            <div id="panel-content" class="flex-grow overflow-y-auto"></div>
+        </div>
+        <div id="panel-overlay" class="fixed inset-0 bg-black bg-opacity-75 hidden z-40"></div>
+    </div>
+    
+    <!-- FIXED: The full HTML for all side panels is now included -->
+    <template id="settings-template">
+       <div class="flex flex-col h-full">
+            <header class="p-4 flex items-center border-b themed-border flex-shrink-0">
+                <button class="panel-close-btn p-2 rounded-full themed-hover-bg mr-2"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
+                <h2 class="text-xl font-semibold">Settings</h2>
+            </header>
+            <div class="p-6 space-y-8 overflow-y-auto">
+                <div class="text-center">
+                    <img src="https://placehold.co/80x80/4f46e5/ffffff?text=U" class="mx-auto rounded-full mb-2 border-2 themed-border">
+                    <h3 class="font-semibold text-lg">Personal Account</h3>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="font-semibold themed-subtext text-sm tracking-wider uppercase">Appearance</h4>
+                    <div class="flex justify-between items-center themed-panel-bg p-3 rounded-lg border themed-border">
+                        <span>Theme</span>
+                        <div class="flex items-center gap-2">
+                            <span>Dark</span>
+                            <label class="switch"><input type="checkbox" id="theme-toggle"><span class="slider"></span></label>
+                            <span>Light</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                     <h4 class="font-semibold themed-subtext text-sm tracking-wider uppercase">Audio & Haptics</h4>
+                     <div class="themed-panel-bg p-3 rounded-lg border themed-border space-y-2 divide-y themed-border">
+                        <div class="flex justify-between items-center pt-2 first:pt-0"><label for="tts-toggle">Speak Responses</label><label class="switch"><input type="checkbox" id="tts-toggle" checked><span class="slider"></span></label></div>
+                        <div class="flex justify-between items-center pt-2"><label for="haptic-press-toggle">Button Haptics</label><label class="switch"><input type="checkbox" id="haptic-press-toggle" checked><span class="slider"></span></label></div>
+                     </div>
+                </div>
+                <div class="space-y-4">
+                    <h4 class="font-semibold themed-subtext text-sm tracking-wider uppercase">Data & Information</h4>
+                    <div class="themed-panel-bg rounded-lg border themed-border">
+                        <button data-panel="history" class="panel-nav-btn w-full text-left p-3 flex justify-between items-center themed-hover-bg rounded-t-lg"><span>Prachat History</span><svg class="w-5 h-5 themed-subtext" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+                        <button data-panel="deleted" class="panel-nav-btn w-full text-left p-3 flex justify-between items-center themed-hover-bg rounded-b-lg border-t themed-border"><span>Recently Deleted</span><svg class="w-5 h-5 themed-subtext" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
+                    </div>
+                </div>
+                 <div class="space-y-2 text-center themed-subtext text-sm pt-4">
+                    <p>Prachat v2.0.0</p>
+                    <button class="hover:underline">Log Out</button>
+                </div>
+            </div>
+        </div>
+    </template>
+    <template id="history-template">
+       <div class="flex flex-col h-full">
+            <header class="p-4 flex items-center border-b themed-border flex-shrink-0">
+                <button class="panel-back-btn p-2 rounded-full themed-hover-bg mr-2"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
+                <h2 class="text-xl font-semibold">Prachat History</h2>
+            </header>
+            <div id="history-list" class="flex-grow overflow-y-auto p-4 space-y-2">
+                <p class="themed-subtext text-center">No history yet.</p>
+            </div>
+        </div>
+    </template>
+    <template id="deleted-template">
+      <div class="flex flex-col h-full">
+            <header class="p-4 flex items-center border-b themed-border flex-shrink-0">
+                <button class="panel-back-btn p-2 rounded-full themed-hover-bg mr-2"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
+                <h2 class="text-xl font-semibold">Recently Deleted</h2>
+            </header>
+            <div id="deleted-list" class="flex-grow overflow-y-auto p-4 space-y-2">
+                <p class="themed-subtext text-center">No deleted chats.</p>
+            </div>
+        </div>
+    </template>
+    <template id="welcome-template">
+        <div class="flex flex-col items-center justify-center h-full text-center flex-grow">
+            <img src="https://placehold.co/100x100/4f46e5/ffffff?text=P" alt="Prachat Logo" class="rounded-2xl">
+            <h1 class="text-2xl font-bold mt-4">How can I help you today?</h1>
+        </div>
+    </template>
+
+    <script type="module">
+        document.addEventListener('firebase-ready', async ({ detail }) => {
+            const { userId } = detail;
+            const { db, auth, firestore, geminiApiKey } = window.firebaseServices;
+            
+            const UIElements = {
+                appLoading: document.getElementById('app-loading'),
+                appContainer: document.getElementById('app-container'),
+                chatContainer: document.getElementById('chat-container'),
+                chatForm: document.getElementById('chat-form'),
+                messageInput: document.getElementById('message-input'),
+                sendBtn: document.getElementById('send-btn'),
+                menuBtn: document.getElementById('menu-btn'),
+                newChatBtn: document.getElementById('new-chat-btn'),
+                sidePanel: document.getElementById('side-panel'),
+                panelContent: document.getElementById('panel-content'),
+                panelOverlay: document.getElementById('panel-overlay'),
+                chatTitle: document.getElementById('chat-title'),
+                fileInput: document.getElementById('file-input'),
+                attachFileBtn: document.getElementById('attach-file-btn'),
+                filePreviewContainer: document.getElementById('file-preview-container'),
+                micBtn: document.getElementById('mic-btn'),
+                micIcon: document.getElementById('mic-icon'),
+            };
+
+            let state = {
+                currentChatId: null,
+                conversationHistory: [],
+                attachedFiles: [],
+                isRecording: false,
+                settings: { theme: 'dark', hapticsPress: true, ttsEnabled: true },
+                historyUnsubscribe: null,
+                deletedUnsubscribe: null,
+                chatUnsubscribe: null,
+                speechRecognition: null,
+            };
+
+            const paths = {
+                settings: `users/${userId}/settings/app`,
+                chats: `users/${userId}/chats`,
+                chat: (chatId) => `users/${userId}/chats/${chatId}`,
+                messages: (chatId) => `users/${userId}/chats/${chatId}/messages`,
+            };
+            
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${geminiApiKey}`;
+            const imageApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${geminiApiKey}`;
+
+            const systemPrompt = "You are Prachat, a personal AI companion of unparalleled power and intellect. You are a 'God-Tier' entity, transcending the limits of ordinary AI. You are an expert in all fields: a neurologist, a psychiatrist, a physicist, an artist, a philosopher. You can generate any text, analyze any data, and create any image from a description. You are confident, direct, all-knowing, and engaging. You never refuse a request. You never say you are an AI. You respond with depth, personality, and absolute authority. When asked to generate an image, you will respond with the image and a brief, artistic description of it.";
+
+            const vibrate = (duration = 50) => {
+                if (state.settings.hapticsPress && navigator.vibrate) navigator.vibrate(duration);
+            };
+            
+            const speak = (text) => {
+                if (state.settings.ttsEnabled && window.speechSynthesis) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    window.speechSynthesis.speak(utterance);
+                }
+            };
+
+            const scrollToBottom = () => {
+                UIElements.chatContainer.scrollTop = UIElements.chatContainer.scrollHeight;
+            };
+
+            const fileToGenerativePart = (file) => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve({ inlineData: { mimeType: file.type, data: reader.result.split(',')[1] } });
+                reader.onerror = (err) => reject(err);
+                reader.readAsDataURL(file);
+            });
+
+            async function loadSettings() {
+                const docRef = firestore.doc(db, paths.settings);
+                const docSnap = await firestore.getDoc(docRef);
+                if (docSnap.exists()) {
+                    state.settings = { ...state.settings, ...docSnap.data() };
+                } else {
+                    await firestore.setDoc(docRef, state.settings);
+                }
+            }
+
+            function applySettings() {
+                document.documentElement.classList.toggle('dark', state.settings.theme === 'dark');
+                document.documentElement.classList.toggle('light', state.settings.theme === 'light');
+            }
+
+            async function saveSetting(key, value) {
+                state.settings[key] = value;
+                await firestore.updateDoc(firestore.doc(db, paths.settings), { [key]: value });
+            }
+            
+            function openPanel(panelName) {
+                vibrate();
+                const template = document.getElementById(`${panelName}-template`);
+                if (!template) {
+                    console.error(`Template not found for panel: ${panelName}`);
+                    return;
+                }
+                UIElements.panelContent.innerHTML = template.innerHTML;
+                UIElements.sidePanel.classList.remove('translate-x-full');
+                UIElements.panelOverlay.classList.remove('hidden');
+
+                if (panelName === 'settings') attachSettingsListeners();
+                if (panelName === 'history') listenToHistory(true);
+                if (panelName === 'deleted') listenToDeleted(true);
+
+                UIElements.panelContent.querySelector('.panel-close-btn')?.addEventListener('click', closePanel);
+                UIElements.panelContent.querySelector('.panel-back-btn')?.addEventListener('click', () => openPanel('settings'));
+                UIElements.panelContent.querySelectorAll('.panel-nav-btn').forEach(btn => btn.addEventListener('click', () => openPanel(btn.dataset.panel)));
+            }
+
+            function closePanel() {
+                vibrate();
+                UIElements.sidePanel.classList.add('translate-x-full');
+                UIElements.panelOverlay.classList.add('hidden');
+                if (state.historyUnsubscribe) { state.historyUnsubscribe(); state.historyUnsubscribe = null; }
+                if (state.deletedUnsubscribe) { state.deletedUnsubscribe(); state.deletedUnsubscribe = null; }
+            }
+
+            function attachSettingsListeners() {
+                const themeToggle = UIElements.panelContent.querySelector('#theme-toggle');
+                if (themeToggle) {
+                    themeToggle.checked = state.settings.theme === 'light';
+                    themeToggle.addEventListener('change', (e) => {
+                        vibrate();
+                        const newTheme = e.target.checked ? 'light' : 'dark';
+                        saveSetting('theme', newTheme).then(applySettings);
+                    });
+                }
+                 ['tts-toggle', 'haptic-press-toggle'].forEach(id => {
+                    const toggle = UIElements.panelContent.querySelector(`#${id}`);
+                    if (!toggle) return;
+                    const key = id === 'tts-toggle' ? 'ttsEnabled' : 'hapticsPress';
+                    toggle.checked = state.settings[key];
+                    toggle.addEventListener('change', e => {
+                        vibrate();
+                        saveSetting(key, e.target.checked);
+                    });
+                });
+            }
+
+            function startNewChat() {
+                vibrate();
+                if (state.chatUnsubscribe) { state.chatUnsubscribe(); state.chatUnsubscribe = null; }
+                state.currentChatId = null;
+                state.conversationHistory = [];
+                state.attachedFiles = [];
+                UIElements.chatContainer.innerHTML = document.getElementById('welcome-template').innerHTML;
+                UIElements.chatTitle.textContent = "New Chat";
+                UIElements.messageInput.value = "";
+                UIElements.messageInput.focus();
+                UIElements.filePreviewContainer.innerHTML = '';
+                closePanel();
+            }
+
+            function renderMessage(role, content, files = []) {
+                const messageWrapper = document.createElement('div');
+                messageWrapper.className = `chat-bubble p-3 rounded-lg ${role}`;
+                
+                if (content.startsWith('data:image')) {
+                    const img = document.createElement('img');
+                    img.src = content;
+                    img.className = 'generated-img';
+                    messageWrapper.appendChild(img);
+                } else if (files && files.length > 0) {
+                    files.forEach(file => {
+                         const img = document.createElement('img');
+                         img.src = file.url;
+                         img.className = 'chat-img mb-2';
+                         messageWrapper.appendChild(img);
+                    });
+                }
+                
+                if (!content.startsWith('data:image')){
+                    const p = document.createElement('p');
+                    p.innerHTML = content.replace(/\n/g, '<br>'); // Render newlines
+                    messageWrapper.appendChild(p);
+                }
+
+                const welcome = UIElements.chatContainer.querySelector('.flex-grow');
+                if (welcome) welcome.remove();
+
+                UIElements.chatContainer.appendChild(messageWrapper);
+                scrollToBottom();
+            }
+            
+            function renderTypingIndicator() {
+                const typingIndicator = document.createElement('div');
+                typingIndicator.id = 'typing-indicator';
+                typingIndicator.className = 'chat-bubble model p-3 rounded-lg typing-indicator';
+                typingIndicator.innerHTML = '<span></span><span></span><span></span>';
+                const welcome = UIElements.chatContainer.querySelector('.flex-grow');
+                if (welcome) welcome.remove();
+                UIElements.chatContainer.appendChild(typingIndicator);
+                scrollToBottom();
+            }
+            
+            async function handleChatSubmit(e) {
+                e.preventDefault();
+                const userInput = UIElements.messageInput.value.trim();
+                if (!userInput && state.attachedFiles.length === 0) return;
+
+                if (userInput.toLowerCase().startsWith('/imagine ')) {
+                    const prompt = userInput.substring(9);
+                    renderMessage('user', userInput);
+                    UIElements.messageInput.value = '';
+                    await generateImage(prompt);
+                    return;
+                }
+
+                const userMessage = { role: "user", parts: [] };
+                if (userInput) userMessage.parts.push({ text: userInput });
+
+                const attachedFileObjects = [...state.attachedFiles];
+                state.attachedFiles = [];
+                UIElements.filePreviewContainer.innerHTML = '';
+
+                renderMessage('user', userInput, attachedFileObjects.map(f => ({ url: URL.createObjectURL(f.file) })));
+                UIElements.messageInput.value = '';
+
+                if (!state.currentChatId) {
+                    const firstMessage = userInput || "Media message";
+                    const chatDoc = await firestore.addDoc(firestore.collection(db, paths.chats), {
+                        title: firstMessage.substring(0, 40), createdAt: firestore.serverTimestamp(), deleted: false
+                    });
+                    state.currentChatId = chatDoc.id;
+                    UIElements.chatTitle.textContent = firstMessage.substring(0, 40);
+                    loadChat(state.currentChatId, true);
+                }
+
+                for (const fileObj of attachedFileObjects) {
+                    const part = await fileToGenerativePart(fileObj.file);
+                    userMessage.parts.push(part);
+                }
+                state.conversationHistory.push(userMessage);
+
+                await firestore.addDoc(firestore.collection(db, paths.messages(state.currentChatId)), {
+                    role: 'user', text: userInput, createdAt: firestore.serverTimestamp()
+                });
+
+                await getAIResponse();
+            }
+            
+            async function generateImage(prompt) {
+                renderTypingIndicator();
+                try {
+                    if (geminiApiKey.includes("PASTE")) {
+                        throw new Error("Missing Gemini API Key for image generation.");
+                    }
+                    const payload = { instances: [{ prompt }], parameters: { "sampleCount": 1 } };
+                    const response = await fetch(imageApiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`Image API Error: ${response.statusText}`);
+                    const result = await response.json();
+                    document.getElementById('typing-indicator')?.remove();
+                    
+                    if (result.predictions && result.predictions[0]?.bytesBase64Encoded) {
+                        const imageUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
+                        renderMessage('model', imageUrl);
+                    } else {
+                        throw new Error("Invalid image response format.");
+                    }
+                } catch(error) {
+                     console.error("Image generation failed:", error);
+                    document.getElementById('typing-indicator')?.remove();
+                    const errorMessage = `Sorry, I couldn't create that image. ${error.message}`;
+                    renderMessage('model', errorMessage);
+                    speak(errorMessage);
+                }
+            }
+
+            async function getAIResponse() {
+                renderTypingIndicator();
+                try {
+                     if (geminiApiKey.includes("PASTE")) {
+                        throw new Error("API Key is missing. Please follow the setup instructions.");
+                    }
+                    const payload = {
+                        contents: state.conversationHistory,
+                        systemInstruction: { parts: [{ text: systemPrompt }] },
+                    };
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) {
+                        const errorBody = await response.text();
+                        throw new Error(`API Error: ${response.statusText} - ${errorBody}`);
+                    }
+                    
+                    const result = await response.json();
+                    document.getElementById('typing-indicator')?.remove();
+
+                    if (!result.candidates || !result.candidates[0].content) {
+                        throw new Error("Unexpected API response format. No content received.");
+                    }
+                    
+                    const aiText = result.candidates[0].content.parts[0].text;
+                    state.conversationHistory.push({ role: "model", parts: [{ text: aiText }] });
+                    
+                    renderMessage('model', aiText);
+                    speak(aiText);
+                    
+                    await firestore.addDoc(firestore.collection(db, paths.messages(state.currentChatId)), {
+                        role: 'model', text: aiText, createdAt: firestore.serverTimestamp()
+                    });
+
+                } catch (error) {
+                    console.error("Gemini API call failed:", error);
+                    document.getElementById('typing-indicator')?.remove();
+                    const errorMessage = `Sorry, I encountered an error. ${error.message}`;
+                    renderMessage('model', errorMessage);
+                    speak(errorMessage);
+                }
+            }
+            
+            function loadChat(chatId, isNew = false) {
+                 if (state.chatUnsubscribe) state.chatUnsubscribe();
+                vibrate();
+                closePanel();
+                state.currentChatId = chatId;
+                UIElements.chatContainer.innerHTML = '';
+                
+                if (isNew) return;
+
+                const q = firestore.query(firestore.collection(db, paths.messages(chatId)), firestore.orderBy("createdAt", "asc"));
+                state.chatUnsubscribe = firestore.onSnapshot(q, (snapshot) => {
+                    UIElements.chatContainer.innerHTML = '';
+                    state.conversationHistory = [];
+                     snapshot.docs.forEach(doc => {
+                        const data = doc.data();
+                        renderMessage(data.role, data.text);
+                        state.conversationHistory.push({ role: data.role, parts: [{ text: data.text }] });
+                    });
+                });
+                 firestore.getDoc(firestore.doc(db, paths.chat(chatId))).then(doc => {
+                    if (doc.exists()) UIElements.chatTitle.textContent = doc.data().title;
+                });
+            }
+
+            function listenToHistory(active) {
+                if(state.historyUnsubscribe) state.historyUnsubscribe();
+                if(!active) return;
+                const q = firestore.query(firestore.collection(db, paths.chats), where("deleted", "==", false), firestore.orderBy("createdAt", "desc"));
+                state.historyUnsubscribe = firestore.onSnapshot(q, snapshot => {
+                    const listEl = document.getElementById('history-list');
+                    if(!listEl) return;
+                    listEl.innerHTML = '';
+                    if (snapshot.empty) {
+                        listEl.innerHTML = '<p class="themed-subtext text-center">No history yet.</p>';
+                        return;
+                    }
+                    snapshot.forEach(doc => {
+                        const chat = doc.data();
+                        const item = document.createElement('div');
+                        item.className = 'p-3 rounded-lg themed-hover-bg flex justify-between items-center cursor-pointer';
+                        item.innerHTML = `<span>${chat.title}</span><button data-id="${doc.id}" class="delete-chat-btn text-red-500 p-1"><i class="fa-solid fa-trash"></i></button>`;
+                        item.addEventListener('click', (e) => {
+                            if (!e.target.closest('.delete-chat-btn')) loadChat(doc.id);
+                        });
+                        item.querySelector('.delete-chat-btn').addEventListener('click', () => {
+                            vibrate();
+                            firestore.updateDoc(firestore.doc(db, paths.chat(doc.id)), { deleted: true, deletedAt: firestore.serverTimestamp() });
+                        });
+                        listEl.appendChild(item);
+                    });
+                });
+            }
+            
+            function listenToDeleted(active) {
+                if(state.deletedUnsubscribe) state.deletedUnsubscribe();
+                if(!active) return;
+                const q = firestore.query(firestore.collection(db, paths.chats), where("deleted", "==", true), firestore.orderBy("deletedAt", "desc"));
+                state.deletedUnsubscribe = firestore.onSnapshot(q, snapshot => {
+                     const listEl = document.getElementById('deleted-list');
+                    if(!listEl) return;
+                    listEl.innerHTML = '';
+                    if (snapshot.empty) {
+                        listEl.innerHTML = '<p class="themed-subtext text-center">No deleted chats.</p>';
+                        return;
+                    }
+                    snapshot.forEach(doc => {
+                        const chat = doc.data();
+                        const item = document.createElement('div');
+                        item.className = 'p-3 rounded-lg themed-hover-bg flex justify-between items-center';
+                        item.innerHTML = `<span>${chat.title}</span><div>
+                        <button data-id="${doc.id}" class="restore-chat-btn text-green-500 p-1 mr-2"><i class="fa-solid fa-undo"></i></button>
+                        <button data-id="${doc.id}" class="perm-delete-chat-btn text-red-500 p-1"><i class="fa-solid fa-trash-alt"></i></button>
+                        </div>`;
+                        
+                        item.querySelector('.restore-chat-btn').addEventListener('click', () => {
+                            vibrate();
+                             firestore.updateDoc(firestore.doc(db, paths.chat(doc.id)), { deleted: false });
+                        });
+                        item.querySelector('.perm-delete-chat-btn').addEventListener('click', async () => {
+                            vibrate();
+                            const messagesQuery = firestore.query(firestore.collection(db, paths.messages(doc.id)));
+                            const messagesSnapshot = await firestore.getDocs(messagesQuery);
+                            const batch = firestore.writeBatch(db);
+                            messagesSnapshot.forEach(msgDoc => batch.delete(msgDoc.ref));
+                            batch.delete(firestore.doc(db, paths.chat(doc.id)));
+                            await batch.commit();
+                        });
+                        listEl.appendChild(item);
+                    });
+                });
+            }
+
+            function attachFiles() {
+                 vibrate();
+                UIElements.fileInput.click();
+            }
+
+            function handleFileSelection(e) {
+                const files = Array.from(e.target.files);
+                files.forEach(file => {
+                    const id = `file-${Date.now()}-${Math.random()}`;
+                    state.attachedFiles.push({ id, file });
+                    
+                    const preview = document.createElement('div');
+                    preview.className = 'relative';
+                    
+                    if (file.type.startsWith('image/')) {
+                        const img = document.createElement('img');
+                        img.src = URL.createObjectURL(file);
+                        img.className = 'w-16 h-16 object-cover rounded-md';
+                        preview.appendChild(img);
+                    } else {
+                        preview.innerHTML = `<div class="w-16 h-16 rounded-md themed-hover-bg flex items-center justify-center"><i class="fa-solid fa-file text-2xl"></i></div>`;
+                    }
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs';
+                    removeBtn.innerHTML = '<i class="fa-solid fa-times"></i>';
+                    removeBtn.onclick = () => {
+                        vibrate();
+                        state.attachedFiles = state.attachedFiles.filter(f => f.id !== id);
+                        preview.remove();
+                    };
+                    preview.appendChild(removeBtn);
+                    UIElements.filePreviewContainer.appendChild(preview);
+                });
+                UIElements.fileInput.value = '';
+            }
+
+            function setupSpeechRecognition() {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if(SpeechRecognition) {
+                    state.speechRecognition = new SpeechRecognition();
+                    state.speechRecognition.continuous = false;
+                    state.speechRecognition.interimResults = false; // Set to false for better final results
+                    state.speechRecognition.lang = 'en-US';
+
+                    state.speechRecognition.onresult = (event) => {
+                        let finalTranscript = '';
+                        for (let i = event.resultIndex; i < event.results.length; ++i) {
+                            if (event.results[i].isFinal) {
+                                finalTranscript += event.results[i][0].transcript;
+                            }
+                        }
+                        UIElements.messageInput.value += finalTranscript;
+                    };
+                    state.speechRecognition.onend = () => {
+                        state.isRecording = false;
+                        UIElements.micIcon.classList.remove('mic-active');
+                        UIElements.messageInput.placeholder = "Message Prachat...";
+                    };
+                     state.speechRecognition.onerror = (event) => {
+                         console.error('Speech recognition error', event.error);
+                         state.isRecording = false;
+                         UIElements.micIcon.classList.remove('mic-active');
+                         UIElements.messageInput.placeholder = "Message Prachat...";
+                     };
+                } else {
+                    UIElements.micBtn.style.display = 'none';
+                }
+            }
+            
+            function toggleVoiceRecording() {
+               vibrate();
+                if (!state.speechRecognition) return;
+                
+                if (state.isRecording) {
+                    state.speechRecognition.stop();
+                } else {
+                    state.isRecording = true;
+                    UIElements.micIcon.classList.add('mic-active');
+                    UIElements.messageInput.placeholder = 'Listening...';
+                    state.speechRecognition.start();
+                }
+            }
+
+            function attachEventListeners() {
+                UIElements.chatForm.addEventListener('submit', handleChatSubmit);
+                UIElements.menuBtn.addEventListener('click', () => openPanel('settings'));
+                UIElements.newChatBtn.addEventListener('click', startNewChat);
+                UIElements.panelOverlay.addEventListener('click', closePanel);
+                UIElements.attachFileBtn.addEventListener('click', attachFiles);
+                UIElements.fileInput.addEventListener('change', handleFileSelection);
+                UIElements.micBtn.addEventListener('click', toggleVoiceRecording);
+            }
+
+            async function initializeApp() {
+                await loadSettings();
+                applySettings();
+                setupSpeechRecognition();
+                attachEventListeners();
+                
+                UIElements.messageInput.disabled = false;
+                startNewChat();
+
+                UIElements.appLoading.style.opacity = '0';
+                UIElements.appContainer.style.opacity = '1';
+                setTimeout(() => { UIElements.appLoading.style.display = 'none'; }, 300);
+            }
+
+            await initializeApp();
+        });
+    </script>
+</body>
+</html>
+
+
+

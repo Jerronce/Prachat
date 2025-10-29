@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<widget id="com.prachatai.app" version="1.0.0" xmlns="[http://www.w3.org/ns/widgets](http://www.w3.org/ns/widgets)" xmlns:cdv="[http://cordova.apache.org/ns/1.0](http://cordova.apache.org/ns/1.0)">
+    <name>PrachatAI</name>
+    <description>A personal AI companion.</description>
+    <author email="dev@cordova.apache.org" href="[https://cordova.apache.org](https://cordova.apache.org)">
+        Apache Cordova Team
+    </author>
+
+    <!-- This is the line you must fix -->
+    <content src="index.html" />
+
+    <!-- This is the line you must add -->
+    <access origin="*" />
+
+    <allow-intent href="http://*/*" />
+    <allow-intent href="https://*/*" />
+    <platform name="android">
+        <allow-intent href="market:*" />
+    </platform>
+    <platform name="ios">
+        <allow-intent href="itms:*" />
+        <allow-intent href="itms-apps:*" />
+    </platform>
+</widget>
