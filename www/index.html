@@ -646,6 +646,7 @@
     const ECOSYSTEM_PRICE_USD = 19;
     const INPUT_LIMIT = 1500;
     const FLUTTERWAVE_PUBLIC_KEY = "FLWPUBK-16a72bd54f4eb876e6a705d899b049d8-X";
+    const PAYMENT_VERIFY_URL = "https://vercel-ai-proxy-omega.vercel.app/api/payments/verify";
     const DISCLAIMER = "This tool is for recovery support and education only. It is not medical advice, diagnosis, treatment, emergency care, or a replacement for licensed medical professionals.";
     const EMERGENCY_TERMS = [
       "sudden weakness", "face drooping", "severe headache", "chest pain", "sudden confusion",
@@ -1231,6 +1232,29 @@
     }
 
 
+    async function verifyPaymentWithBackend({ transactionId, txRef, productTier }) {
+      if (!state.user?.uid) throw new Error("Sign in again before verifying this payment.");
+      if (!transactionId) throw new Error("Flutterwave did not return a transaction ID for verification.");
+      const idToken = await state.user.getIdToken();
+      const response = await fetch(PAYMENT_VERIFY_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${idToken}`
+        },
+        body: JSON.stringify({
+          transactionId: String(transactionId),
+          txRef: String(txRef || ""),
+          productTier,
+          userId: state.user.uid
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result?.ok !== true) {
+        throw new Error(result?.error || "Payment verification failed. Your free PraChat access remains active.");
+      }
+      return result;
+    }
     function startUpgrade() {
       if (isAdmin()) {
         alert("Admin access bypasses paid plan limits.");
@@ -1266,31 +1290,27 @@
           description: "PraChat Care monthly recovery coaching limits in USD.",
           logo: "https://prachat.web.app/icon.svg"
         },
-        callback(data) {
+        async callback(data) {
           const successful = data?.status === "successful" || data?.status === "completed" || Boolean(data?.transaction_id);
-          if (successful) {
-            const now = new Date();
-            const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
-            saveJson(localKey("subscription"), {
-              userId: state.user?.uid || "",
-              productTier,
-              app: "prachat",
-              currency: "USD",
-              amount: PRACHAT_CARE_PRICE_USD,
-              billingCycle: "monthly",
-              status: "active",
-              flutterwaveTransactionId: data?.transaction_id || "",
+          if (!successful) {
+            alert("Payment was not completed. Your free PraChat access remains active.");
+            return;
+          }
+
+          alert("Verifying payment securely. Please keep PraChat open.");
+          try {
+            const verification = await verifyPaymentWithBackend({
+              transactionId: data?.transaction_id,
               txRef: data?.tx_ref || txRef,
-              createdAt: now.toISOString(),
-              updatedAt: now.toISOString(),
-              expiresAt
+              productTier
             });
+            saveJson(localKey("subscription"), verification.subscription);
             localStorage.setItem(localKey("last_payment_ref"), data?.tx_ref || txRef);
             alert("PraChat Care is active. Your higher monthly PraChat limits are ready.");
             openApp();
-            return;
+          } catch (error) {
+            alert(error?.message || "Payment verification failed. Your free PraChat access remains active.");
           }
-          alert("Payment was not completed. Your free PraChat access remains active.");
         },
         onclose() {
           alert("Upgrade checkout was closed. Your free PraChat access remains active.");
@@ -1374,6 +1394,8 @@
   </script>
 </body>
 </html>
+
+
 
 
 
