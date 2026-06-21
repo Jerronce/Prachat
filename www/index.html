@@ -1,727 +1,1382 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
+﻿<!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Prachat - Your Personal AI</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <!-- Firebase & AI Setup -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getFirestore, doc, setDoc, getDoc, addDoc, collection, onSnapshot, query, where, orderBy, updateDoc, deleteDoc, serverTimestamp, writeBatch, Timestamp, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        
-        // YOUR FIREBASE CONFIGURATION
-        const firebaseConfig = {
-          apiKey: "AIzaSyBQVswynozuUozwE_mLzALU12Pjmo4XjKo",
-          authDomain: "myprachatai.firebaseapp.com",
-          projectId: "myprachatai",
-          storageBucket: "myprachatai.appspot.com",
-          messagingSenderId: "568599550815",
-          appId: "1:568599550815:web:af6ebd9c75308aabd6b4ea"
-        };
-        
-        // YOUR GOOGLE AI STUDIO API KEY
-        const geminiApiKey = "AIzaSyDmy0tvDiaAy4mDdPORemld9JOyx1ASO8Q";
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#08131f">
+  <meta name="description" content="PraChat provides AI recovery support, progress tracking, education, and daily rehab coaching for stroke survivors.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://prachat.web.app/">
+  <meta property="og:title" content="PraChat - AI Recovery Support">
+  <meta property="og:description" content="Daily recovery support, progress tracking, education, and rehab coaching for stroke survivors.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://prachat.web.app/">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <meta name="twitter:card" content="summary">
+  <title>PraChat - AI Recovery Support</title>
+  <script src="https://checkout.flutterwave.com/v3.js"></script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "PraChat",
+      "applicationCategory": "HealthApplication",
+      "operatingSystem": "Web",
+      "url": "https://prachat.web.app/",
+      "publisher": {
+        "@type": "Organization",
+        "name": "Prae Technologies"
+      },
+      "description": "AI recovery support, progress tracking, education, and daily rehab coaching for stroke survivors. Not medical advice."
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111d;
+      --panel: #0d1a2a;
+      --panel-2: #132337;
+      --line: rgba(191, 219, 254, 0.16);
+      --line-strong: rgba(125, 211, 252, 0.34);
+      --text: #eef7ff;
+      --muted: #9eb4cc;
+      --brand: #39d8c8;
+      --brand-2: #61a5ff;
+      --warn: #fbbf24;
+      --danger: #fb7185;
+      --success: #6ee7b7;
+      --radius: 8px;
+      --shadow: 0 26px 80px rgba(0, 0, 0, 0.35);
+    }
 
-        try {
-            const app = initializeApp(firebaseConfig);
-            const db = getFirestore(app);
-            const auth = getAuth(app);
-            // IMPORTANT: Pass the geminiApiKey to the global services
-            window.firebaseServices = { db, auth, firestore: { doc, setDoc, getDoc, addDoc, collection, onSnapshot, query, where, orderBy, updateDoc, deleteDoc, serverTimestamp, writeBatch, Timestamp, getDocs }, geminiApiKey };
-            
-            onAuthStateChanged(auth, user => {
-                const loadingText = document.getElementById('app-loading-text');
-                if (user) {
-                    loadingText.textContent = 'Authenticated. Loading data...';
-                    document.dispatchEvent(new CustomEvent('firebase-ready', { detail: { userId: user.uid } }));
-                } else {
-                    loadingText.textContent = 'Authenticating...';
-                    signInAnonymously(auth).catch(err => {
-                        console.error("Anonymous sign-in failed. Have you enabled it in the Firebase Console?", err);
-                        loadingText.textContent = 'Authentication Failed. Check Console.';
-                    });
-                }
-            });
-        } catch (error) {
-            console.error("Firebase initialization failed:", error);
-            document.getElementById('app-loading-text').textContent = 'Initialization Failed. Is your config correct?';
-        }
-    </script>
-    
-    <style>
-        :root {
-            --bg-dark: #0c0c0c; --text-dark: #f0f0f0; --border-dark: #2a2a2a; --panel-dark: #161616; --hover-dark: #222; --subtext-dark: #888;
-            --bg-light: #f9fafb; --text-light: #111827; --border-light: #e5e7eb; --panel-light: #ffffff; --hover-light: #f3f4f6; --subtext-light: #6b7280;
-        }
-        html.dark { color-scheme: dark; } html.light { color-scheme: light; }
-        body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: var(--text-light); transition: background-color 0.3s, color 0.3s; -webkit-tap-highlight-color: transparent; }
-        html.dark body { background-color: var(--bg-dark); color: var(--text-dark); }
-        .themed-bg { background-color: var(--bg-light); } html.dark .themed-bg { background-color: var(--bg-dark); }
-        .themed-text { color: var(--text-light); } html.dark .themed-text { color: var(--text-dark); }
-        .themed-border { border-color: var(--border-light); } html.dark .themed-border { border-color: var(--border-dark); }
-        .themed-panel-bg { background-color: var(--panel-light); } html.dark .themed-panel-bg { background-color: var(--panel-dark); }
-        .themed-hover-bg:hover { background-color: var(--hover-light); } html.dark .themed-hover-bg:hover { background-color: var(--hover-dark); }
-        .themed-subtext { color: var(--subtext-light); } html.dark .themed-subtext { color: var(--subtext-dark); }
-        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-thumb { background-color: #9ca3af; border-radius: 3px; }
-        html.dark ::-webkit-scrollbar-thumb { background-color: #4b5563; }
-        #side-panel { transition: transform 0.3s ease-in-out; }
-        .translate-x-full { transform: translateX(100%); } .translate-x-0 { transform: translateX(0); }
-        .typing-indicator span { height: 8px; width: 8px; border-radius: 50%; display: inline-block; animation: bounce 1.4s infinite ease-in-out both; background-color: var(--subtext-light); }
-        html.dark .typing-indicator span { background-color: var(--subtext-dark); }
-        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; } .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
-        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1.0); } }
-        .switch { position: relative; display: inline-block; width: 40px; height: 24px; } .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
-        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
-        input:checked + .slider { background-color: #4f46e5; } input:checked + .slider:before { transform: translateX(16px); }
-        .mic-active { color: #ef4444 !important; }
-        .chat-bubble { max-width: 80%; width: fit-content; word-wrap: break-word; }
-        .chat-bubble.user { background-color: #4f46e5; color: white; align-self: flex-end; }
-        .chat-bubble.model { background-color: var(--panel-light); border: 1px solid var(--border-light); align-self: flex-start; } 
-        html.dark .chat-bubble.model { background-color: var(--panel-dark); border-color: var(--border-dark); }
-        .chat-img { max-width: 250px; max-height: 250px; border-radius: 0.75rem; object-fit: cover; cursor: pointer; }
-        .generated-img { max-width: 100%; border-radius: 0.75rem; }
-    </style>
+    * { box-sizing: border-box; }
+    *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; width: 100%; overflow-x: hidden; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(57, 216, 200, 0.18), transparent 26rem),
+        radial-gradient(circle at 100% 20%, rgba(97, 165, 255, 0.14), transparent 32rem),
+        linear-gradient(180deg, #08131f 0%, #050b13 100%);
+      color: var(--text);
+    }
+
+    button, input, textarea, select { font: inherit; }
+    img, svg, video, canvas { max-width: 100%; }
+    button { cursor: pointer; border: 0; }
+    button:disabled { cursor: not-allowed; opacity: 0.55; }
+    a { color: inherit; }
+    .hidden { display: none !important; }
+
+    .shell { min-height: 100vh; }
+    .container { width: min(1180px, calc(100% - 32px)); margin: 0 auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 17, 29, 0.82);
+      backdrop-filter: blur(18px);
+    }
+    .topbar-inner {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 950;
+    }
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #051018;
+      box-shadow: 0 16px 40px rgba(57, 216, 200, 0.28);
+    }
+    .brand small {
+      display: block;
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius);
+      padding: 0 14px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+    .btn.primary {
+      color: #03121a;
+      background: linear-gradient(135deg, var(--brand), #b9fff7);
+      border-color: transparent;
+    }
+    .btn.danger { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.35); }
+    .btn.small { min-height: 34px; padding: 0 10px; font-size: 13px; }
+    .btn.full { width: 100%; }
+
+    .notice {
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      background: rgba(251, 191, 36, 0.08);
+      color: #fff5c7;
+      border-radius: var(--radius);
+      padding: 12px;
+      line-height: 1.5;
+      font-size: 13px;
+    }
+    .notice.info { border-color: var(--line-strong); background: rgba(96, 165, 250, 0.08); color: #d9ecff; }
+    .notice.success { border-color: rgba(110, 231, 183, 0.35); background: rgba(110, 231, 183, 0.08); color: #d7ffef; }
+    .notice.error { border-color: rgba(251, 113, 133, 0.45); background: rgba(251, 113, 133, 0.1); color: #ffe1e7; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.86fr);
+      gap: clamp(22px, 5vw, 64px);
+      align-items: center;
+      padding: clamp(36px, 8vw, 90px) 0 34px;
+    }
+    .eyebrow {
+      width: fit-content;
+      margin: 0 0 14px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: rgba(57, 216, 200, 0.09);
+      color: #ccfff8;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(42px, 8vw, 86px);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+    .lede {
+      margin: 18px 0 0;
+      max-width: 680px;
+      color: #c4d3e4;
+      font-size: clamp(16px, 2vw, 20px);
+      line-height: 1.65;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .hero-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(13, 26, 42, 0.82);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.045);
+      padding: 13px;
+      min-height: 90px;
+    }
+    .metric strong { display: block; font-size: 22px; margin-bottom: 4px; }
+    .metric span { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .screen { min-height: calc(100vh - 72px); }
+    .auth-wrap { display: grid; place-items: center; padding: 28px 0; }
+    .auth-card, .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(13, 26, 42, 0.86);
+      box-shadow: var(--shadow);
+    }
+    .auth-card {
+      width: min(560px, 100%);
+      padding: 20px;
+      display: grid;
+      gap: 14px;
+    }
+    .auth-title h2 { margin: 0 0 4px; font-size: 28px; }
+    .auth-title p { margin: 0; color: var(--muted); line-height: 1.55; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tab.active { color: #03121a; background: linear-gradient(135deg, var(--brand), #b9fff7); }
+    .form-grid { display: grid; gap: 12px; }
+    label { display: grid; gap: 6px; color: #d9eaff; font-size: 13px; font-weight: 850; }
+    .field {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      outline: 0;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0 12px;
+    }
+    textarea.field { min-height: 96px; resize: vertical; padding: 11px 12px; line-height: 1.5; }
+    .check-row { display: flex; gap: 9px; align-items: flex-start; color: #d9eaff; font-size: 13px; line-height: 1.45; }
+    .check-row input { margin-top: 3px; }
+    .inline-actions { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 16px;
+      padding: 16px 0 28px;
+    }
+    .side {
+      position: sticky;
+      top: 88px;
+      align-self: start;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .side button { justify-content: flex-start; }
+    .side button.active { color: #03121a; background: linear-gradient(135deg, var(--brand), #b9fff7); border-color: transparent; }
+    .main-stack { display: grid; gap: 16px; min-width: 0; }
+    .panel { padding: 16px; }
+    .panel h2, .panel h3 { margin: 0 0 8px; }
+    .panel p { color: var(--muted); line-height: 1.6; }
+    .dashboard-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .location-support { display: grid; gap: 12px; margin-top: 14px; }
+    .location-support .btn { width: fit-content; }
+    @media (max-width: 560px) { .location-support .btn { width: 100%; } }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.045);
+      padding: 13px;
+    }
+    .stat strong { display: block; font-size: 26px; margin-bottom: 4px; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .checkin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .range-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+    input[type="range"] { width: 100%; accent-color: var(--brand); }
+    .messages {
+      height: min(54vh, 520px);
+      min-height: 320px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(3, 10, 18, 0.52);
+    }
+    .message { max-width: 88%; border-radius: var(--radius); padding: 11px 12px; line-height: 1.55; overflow-wrap: anywhere; }
+    .message.user { align-self: flex-end; background: rgba(57, 216, 200, 0.16); border: 1px solid rgba(57, 216, 200, 0.28); }
+    .message.assistant { align-self: flex-start; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line); }
+    .composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-top: 10px; }
+    .composer textarea { min-height: 54px; max-height: 150px; }
+    .list { display: grid; gap: 8px; margin: 10px 0 0; }
+    .list-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.045);
+      padding: 12px;
+      color: #dcecff;
+      line-height: 1.5;
+    }
+    .report-box {
+      white-space: pre-wrap;
+      min-height: 220px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(3, 10, 18, 0.52);
+      padding: 12px;
+      color: #dcecff;
+      line-height: 1.55;
+    }
+    .footer {
+      border-top: 1px solid var(--line);
+      padding: 18px 0 28px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 880px) {
+      .hero, .app-grid { grid-template-columns: 1fr; }
+      .side { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .checkin-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 1600px) {
+      .container { width: min(1440px, calc(100% - 72px)); }
+      .hero { grid-template-columns: minmax(0, 1.05fr) minmax(420px, 0.95fr); }
+      .panel { padding: 22px; }
+    }
+    @media (min-width: 2100px) {
+      .container { width: min(1800px, calc(100% - 140px)); }
+      h1 { font-size: 96px; }
+      .messages { height: min(62vh, 760px); }
+    }
+    @media (max-width: 1040px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-card { max-width: 760px; }
+      .app-grid { grid-template-columns: 1fr; }
+      .side { position: static; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .topbar-inner { align-items: stretch; }
+      .nav-actions .btn { min-height: 46px; }
+      .messages { height: min(56vh, 520px); }
+    }
+    @media (max-width: 560px) {
+      .container { width: min(100% - 22px, 1180px); }
+      .topbar-inner { align-items: flex-start; flex-direction: column; padding: 10px 0; }
+      .nav-actions, .hero-actions { width: 100%; }
+      .nav-actions .btn, .hero-actions .btn { flex: 1; }
+      .side { grid-template-columns: 1fr; }
+      .composer { grid-template-columns: 1fr; }
+      .message { max-width: 100%; }
+    }
+    @media (max-width: 420px) {
+      .container { width: min(100% - 14px, 1180px); }
+      h1 { font-size: 36px; line-height: 1.05; }
+      .auth-card, .panel, .hero-card { padding: 14px; }
+      .side { grid-template-columns: 1fr; }
+      .topbar-inner { gap: 8px; }
+      .brand-mark { width: 34px; height: 34px; }
+    }
+  </style>
+<script src="/env.js"></script>
+<script src="/monitoring.js"></script>
+<script>window.PraeMonitoring?.init({ app: "prachat", environment: "production", release: "prachat-web@1.0.0" });</script>
 </head>
-<body class="themed-bg themed-text overflow-hidden antialiased">
-    <div id="app-loading" class="fixed inset-0 flex items-center justify-center themed-bg z-[100] transition-opacity duration-300">
-        <div class="text-center">
-            <h1 class="text-5xl font-bold themed-subtext">Prachat</h1>
-            <p id="app-loading-text" class="mt-4 themed-subtext">Initializing...</p>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="brand" href="#home" id="homeLink">
+          <span class="brand-mark">PC</span>
+          <span>PraChat<small>AI recovery support</small></span>
+        </a>
+        <div class="nav-actions" id="navActions">
+          <button class="btn" data-show-auth="login">Login</button>
+          <button class="btn primary" data-show-auth="signup">Sign Up</button>
         </div>
-    </div>
-    <div id="app-container" class="relative h-screen w-screen flex flex-col opacity-0 transition-opacity duration-300">
-        <div id="chat-screen" class="flex flex-col h-full w-full">
-             <header class="p-4 themed-border border-b flex justify-between items-center flex-shrink-0">
-                <button id="menu-btn" class="p-2 rounded-full themed-hover-bg"><i class="fa-solid fa-bars text-xl"></i></button>
-                <h2 id="chat-title" class="text-lg font-semibold truncate px-2">New Chat</h2>
-                <button id="new-chat-btn" class="p-2 rounded-full themed-hover-bg"><i class="fa-solid fa-plus text-xl"></i></button>
-            </header>
-            <main id="chat-container" class="flex-grow p-4 md:p-6 overflow-y-auto flex flex-col space-y-4"></main>
-            <div id="file-preview-container" class="px-4 pt-2 flex flex-wrap gap-2"></div>
-            <footer class="p-4 flex-shrink-0">
-                <form id="chat-form" class="themed-panel-bg rounded-2xl p-2 flex items-center gap-2 border themed-border shadow-lg">
-                    <input type="file" id="file-input" class="hidden" multiple accept="image/*,video/*,application/pdf,text/plain,.py,.js,.html,.css,.ipynb">
-                    <button type="button" id="attach-file-btn" class="p-2 rounded-full themed-hover-bg"><i class="fa-solid fa-paperclip text-xl themed-subtext"></i></button>
-                    <input type="text" id="message-input" placeholder="Message Prachat..." class="w-full bg-transparent focus:outline-none px-2 text-base" autocomplete="off" disabled>
-                    <button type="button" id="mic-btn" class="p-2 rounded-full themed-hover-bg"><i id="mic-icon" class="fa-solid fa-microphone text-xl themed-subtext"></i></button>
-                    <button type="submit" id="send-btn" class="p-2 w-10 h-10 flex items-center justify-center cursor-pointer rounded-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed">
-                        <i class="fa-solid fa-arrow-up text-xl"></i>
-                    </button>
-                </form>
-            </footer>
+      </div>
+    </header>
+
+    <main id="landing" class="container screen">
+      <section class="hero" id="home">
+        <div>
+          <p class="eyebrow">Built for stroke survivors</p>
+          <h1>PraChat</h1>
+          <p class="lede">
+            AI recovery support, progress tracking, education, and daily rehab coaching for stroke survivors.
+            PraChat helps you organize daily check-ins, ask recovery questions, generate gentle plans,
+            and export reports for personal review.
+          </p>
+          <div class="notice" style="margin-top:18px;">
+            This tool is for recovery support and education only. It is not medical advice, diagnosis,
+            treatment, emergency care, or a replacement for licensed medical professionals.
+          </div>
+          <p class="lede" style="font-size:15px;">
+            PraChat is only for stroke survivors, stroke patients, and people supporting a stroke recovery journey.
+            If you are not connected to stroke recovery, this product is not meant for you.
+          </p>
+          <div class="hero-actions">
+            <button class="btn primary" data-show-auth="signup">Create Recovery Account</button>
+            <button class="btn" data-show-auth="login">Login</button>
+          </div>
         </div>
-        <div id="side-panel" class="fixed top-0 right-0 h-full w-full max-w-md themed-panel-bg shadow-2xl translate-x-full z-50 flex flex-col border-l themed-border">
-            <div id="panel-content" class="flex-grow overflow-y-auto"></div>
+        <aside class="hero-card">
+          <h2 style="margin:0;">Recovery tools</h2>
+          <div class="metric-grid">
+            <div class="metric"><strong>Daily</strong><span>Recovery check-ins saved locally on your device.</span></div>
+            <div class="metric"><strong>10</strong><span>Free AI coach messages monthly per browser/device.</span></div>
+            <div class="metric"><strong>Plan</strong><span>Generate a simple support plan from your goals.</span></div>
+            <div class="metric"><strong>Report</strong><span>Export progress notes for your own records.</span></div>
+          </div>
+          <div class="notice info">
+            Your check-in data is stored locally in your browser unless database storage is added later.
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <main id="authScreen" class="container screen auth-wrap hidden">
+      <section class="auth-card">
+        <div class="auth-title">
+          <h2 id="authHeading">Login to PraChat</h2>
+          <p id="authSubheading">Access your recovery support dashboard.</p>
         </div>
-        <div id="panel-overlay" class="fixed inset-0 bg-black bg-opacity-75 hidden z-40"></div>
-    </div>
-    
-    <!-- FIXED: The full HTML for all side panels is now included -->
-    <template id="settings-template">
-       <div class="flex flex-col h-full">
-            <header class="p-4 flex items-center border-b themed-border flex-shrink-0">
-                <button class="panel-close-btn p-2 rounded-full themed-hover-bg mr-2"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-                <h2 class="text-xl font-semibold">Settings</h2>
-            </header>
-            <div class="p-6 space-y-8 overflow-y-auto">
-                <div class="text-center">
-                    <img src="https://placehold.co/80x80/4f46e5/ffffff?text=U" class="mx-auto rounded-full mb-2 border-2 themed-border">
-                    <h3 class="font-semibold text-lg">Personal Account</h3>
-                </div>
-                <div class="space-y-4">
-                    <h4 class="font-semibold themed-subtext text-sm tracking-wider uppercase">Appearance</h4>
-                    <div class="flex justify-between items-center themed-panel-bg p-3 rounded-lg border themed-border">
-                        <span>Theme</span>
-                        <div class="flex items-center gap-2">
-                            <span>Dark</span>
-                            <label class="switch"><input type="checkbox" id="theme-toggle"><span class="slider"></span></label>
-                            <span>Light</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="space-y-4">
-                     <h4 class="font-semibold themed-subtext text-sm tracking-wider uppercase">Audio & Haptics</h4>
-                     <div class="themed-panel-bg p-3 rounded-lg border themed-border space-y-2 divide-y themed-border">
-                        <div class="flex justify-between items-center pt-2 first:pt-0"><label for="tts-toggle">Speak Responses</label><label class="switch"><input type="checkbox" id="tts-toggle" checked><span class="slider"></span></label></div>
-                        <div class="flex justify-between items-center pt-2"><label for="haptic-press-toggle">Button Haptics</label><label class="switch"><input type="checkbox" id="haptic-press-toggle" checked><span class="slider"></span></label></div>
-                     </div>
-                </div>
-                <div class="space-y-4">
-                    <h4 class="font-semibold themed-subtext text-sm tracking-wider uppercase">Data & Information</h4>
-                    <div class="themed-panel-bg rounded-lg border themed-border">
-                        <button data-panel="history" class="panel-nav-btn w-full text-left p-3 flex justify-between items-center themed-hover-bg rounded-t-lg"><span>Prachat History</span><svg class="w-5 h-5 themed-subtext" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
-                        <button data-panel="deleted" class="panel-nav-btn w-full text-left p-3 flex justify-between items-center themed-hover-bg rounded-b-lg border-t themed-border"><span>Recently Deleted</span><svg class="w-5 h-5 themed-subtext" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></button>
-                    </div>
-                </div>
-                 <div class="space-y-2 text-center themed-subtext text-sm pt-4">
-                    <p>Prachat v2.0.0</p>
-                    <button class="hover:underline">Log Out</button>
-                </div>
+        <div class="notice">
+          This tool is for recovery support and education only. It is not medical advice, diagnosis,
+          treatment, emergency care, or a replacement for licensed medical professionals.
+        </div>
+        <div class="tabs">
+          <button class="btn tab active" id="loginTab" type="button">Login</button>
+          <button class="btn tab" id="signupTab" type="button">Sign Up</button>
+        </div>
+        <form id="authForm" class="form-grid">
+          <div id="signupFields" class="form-grid hidden">
+            <label>Full name<input class="field" id="fullName" autocomplete="name" placeholder="Your full name"></label>
+            <label>Age range
+              <select class="field" id="ageRange">
+                <option value="">Select age range</option>
+                <option>Under 30</option><option>30-44</option><option>45-59</option><option>60-74</option><option>75+</option>
+              </select>
+            </label>
+            <label>Stroke recovery stage
+              <select class="field" id="recoveryStage">
+                <option value="">Select recovery stage</option>
+                <option>Recently discharged</option>
+                <option>First 3 months</option>
+                <option>3-12 months</option>
+                <option>More than 1 year</option>
+                <option>Caregiver/supporting a survivor</option>
+              </select>
+            </label>
+            <label>Main recovery focus
+              <select class="field" id="recoveryFocus">
+                <option value="">Select focus</option>
+                <option>Mobility and walking</option>
+                <option>Speech and communication</option>
+                <option>Memory and thinking</option>
+                <option>Hand/arm movement</option>
+                <option>Mood and confidence</option>
+                <option>Daily routine</option>
+              </select>
+            </label>
+            <label>Emergency contact name<input class="field" id="emergencyName" placeholder="Trusted person"></label>
+            <label>Emergency contact phone<input class="field" id="emergencyPhone" placeholder="+1 555 000 0000"></label>
+            <label>Optional notes<textarea class="field" id="profileNotes" maxlength="900" placeholder="Anything you want PraChat to remember locally about your recovery goals."></textarea></label>
+            <label class="check-row">
+              <input id="strokeConfirm" type="checkbox">
+              <span>I confirm this account is for a stroke survivor/patient or a caregiver supporting stroke recovery.</span>
+            </label>
+            <label class="check-row">
+              <input id="agreementConfirm" type="checkbox">
+              <span>I understand PraChat is not medical advice, diagnosis, treatment, emergency care, or a replacement for licensed medical professionals.</span>
+            </label>
+          </div>
+          <label>Email<input class="field" id="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input class="field" id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Secure password"></label>
+          <div class="inline-actions">
+            <button class="btn primary" type="submit" id="authSubmit">Login</button>
+            <button class="btn small" type="button" id="forgotPassword">Forgot password?</button>
+            <button class="btn small" type="button" id="backHome">Back home</button>
+          </div>
+          <button class="btn full" type="button" id="googleAuth">Continue with Google</button>
+          <p id="authNotice" class="notice hidden"></p>
+        </form>
+      </section>
+    </main>
+
+    <main id="appScreen" class="container screen hidden">
+      <div class="app-grid">
+        <nav class="side panel" aria-label="PraChat tools">
+          <button class="btn active" data-panel="dashboard">Progress Dashboard</button>
+          <button class="btn" data-panel="checkin">Daily Check-In</button>
+          <button class="btn" data-panel="coach">AI Recovery Coach</button>
+          <button class="btn" data-panel="plan">Recovery Plan</button>
+          <button class="btn" data-panel="report">Export Report</button>
+          <button class="btn danger" id="signOutBtn">Sign Out</button>
+        </nav>
+
+        <section class="main-stack">
+          <div class="panel">
+            <p class="eyebrow" style="margin-bottom:10px;">PraChat recovery center</p>
+            <h2 id="welcomeTitle">Welcome</h2>
+            <p id="accountLine">AI recovery support, progress tracking, education, and daily rehab coaching.</p>
+            <div class="notice">
+              This tool is for recovery support and education only. It is not medical advice, diagnosis,
+              treatment, emergency care, or a replacement for licensed medical professionals.
             </div>
-        </div>
-    </template>
-    <template id="history-template">
-       <div class="flex flex-col h-full">
-            <header class="p-4 flex items-center border-b themed-border flex-shrink-0">
-                <button class="panel-back-btn p-2 rounded-full themed-hover-bg mr-2"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
-                <h2 class="text-xl font-semibold">Prachat History</h2>
-            </header>
-            <div id="history-list" class="flex-grow overflow-y-auto p-4 space-y-2">
-                <p class="themed-subtext text-center">No history yet.</p>
+          </div>
+
+          <section class="panel app-panel" id="dashboardPanel">
+            <h2>Progress Dashboard</h2>
+            <p>Your check-in data is stored locally in your browser unless database storage is added later.</p>
+            <div class="dashboard-grid">
+              <div class="stat"><strong id="totalCheckins">0</strong><span>Total check-ins</span></div>
+              <div class="stat"><strong id="avgEnergy">0</strong><span>Average energy</span></div>
+              <div class="stat"><strong id="aiRemaining">10</strong><span>AI messages remaining this month</span></div>
             </div>
-        </div>
-    </template>
-    <template id="deleted-template">
-      <div class="flex flex-col h-full">
-            <header class="p-4 flex items-center border-b themed-border flex-shrink-0">
-                <button class="panel-back-btn p-2 rounded-full themed-hover-bg mr-2"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg></button>
-                <h2 class="text-xl font-semibold">Recently Deleted</h2>
-            </header>
-            <div id="deleted-list" class="flex-grow overflow-y-auto p-4 space-y-2">
-                <p class="themed-subtext text-center">No deleted chats.</p>
+            <div class="location-support" id="locationPanel">
+              <strong>Optional emergency location context</strong>
+              <p id="locationStatus">Location is off. PraChat only asks for permission if you press the button, and the result stays in this browser.</p>
+              <button class="btn" id="shareLocationBtn" type="button">Share Location With This Device</button>
             </div>
-        </div>
-    </template>
-    <template id="welcome-template">
-        <div class="flex flex-col items-center justify-center h-full text-center flex-grow">
-            <img src="https://placehold.co/100x100/4f46e5/ffffff?text=P" alt="Prachat Logo" class="rounded-2xl">
-            <h1 class="text-2xl font-bold mt-4">How can I help you today?</h1>
-        </div>
-    </template>
+            <div class="list" id="recentCheckins"></div>
+          </section>
 
-    <script type="module">
-        document.addEventListener('firebase-ready', async ({ detail }) => {
-            const { userId } = detail;
-            const { db, auth, firestore, geminiApiKey } = window.firebaseServices;
-            
-            const UIElements = {
-                appLoading: document.getElementById('app-loading'),
-                appContainer: document.getElementById('app-container'),
-                chatContainer: document.getElementById('chat-container'),
-                chatForm: document.getElementById('chat-form'),
-                messageInput: document.getElementById('message-input'),
-                sendBtn: document.getElementById('send-btn'),
-                menuBtn: document.getElementById('menu-btn'),
-                newChatBtn: document.getElementById('new-chat-btn'),
-                sidePanel: document.getElementById('side-panel'),
-                panelContent: document.getElementById('panel-content'),
-                panelOverlay: document.getElementById('panel-overlay'),
-                chatTitle: document.getElementById('chat-title'),
-                fileInput: document.getElementById('file-input'),
-                attachFileBtn: document.getElementById('attach-file-btn'),
-                filePreviewContainer: document.getElementById('file-preview-container'),
-                micBtn: document.getElementById('mic-btn'),
-                micIcon: document.getElementById('mic-icon'),
-            };
+          <section class="panel app-panel hidden" id="checkinPanel">
+            <h2>Daily Recovery Check-In</h2>
+            <p>Save a simple note about your day. This stays in this browser.</p>
+            <form id="checkinForm" class="form-grid">
+              <div class="checkin-grid">
+                <label>Energy level
+                  <span class="range-row"><input id="energy" type="range" min="1" max="10" value="5"><strong id="energyVal">5</strong></span>
+                </label>
+                <label>Mood level
+                  <span class="range-row"><input id="mood" type="range" min="1" max="10" value="5"><strong id="moodVal">5</strong></span>
+                </label>
+                <label>Mobility confidence
+                  <span class="range-row"><input id="mobility" type="range" min="1" max="10" value="5"><strong id="mobilityVal">5</strong></span>
+                </label>
+                <label>Speech/communication confidence
+                  <span class="range-row"><input id="speech" type="range" min="1" max="10" value="5"><strong id="speechVal">5</strong></span>
+                </label>
+              </div>
+              <label>Today I worked on<textarea class="field" id="workedOn" maxlength="700" placeholder="Example: short walk, arm stretches, reading aloud, rest routine."></textarea></label>
+              <label>Notes or symptoms to discuss with my clinician<textarea class="field" id="notes" maxlength="900" placeholder="Keep urgent symptoms out of the app and seek emergency help when needed."></textarea></label>
+              <button class="btn primary" type="submit">Save Check-In</button>
+            </form>
+          </section>
 
-            let state = {
-                currentChatId: null,
-                conversationHistory: [],
-                attachedFiles: [],
-                isRecording: false,
-                settings: { theme: 'dark', hapticsPress: true, ttsEnabled: true },
-                historyUnsubscribe: null,
-                deletedUnsubscribe: null,
-                chatUnsubscribe: null,
-                speechRecognition: null,
-            };
+          <section class="panel app-panel hidden" id="coachPanel">
+            <h2>AI Recovery Coach</h2>
+            <p>Ask for education, encouragement, gentle routine ideas, or questions to bring to your licensed care team.</p>
+            <div class="notice info" id="limitLine">Free plan: 10 AI messages per month per browser/device. Max input length: 1,500 characters.</div>
+            <div class="messages" id="messages"></div>
+            <form id="chatForm" class="composer">
+              <textarea class="field" id="chatInput" maxlength="1500" placeholder="Ask PraChat for recovery support..." required></textarea>
+              <button class="btn primary" id="sendChat" type="submit">Send</button>
+            </form>
+          </section>
 
-            const paths = {
-                settings: `users/${userId}/settings/app`,
-                chats: `users/${userId}/chats`,
-                chat: (chatId) => `users/${userId}/chats/${chatId}`,
-                messages: (chatId) => `users/${userId}/chats/${chatId}/messages`,
-            };
-            
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${geminiApiKey}`;
-            const imageApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${geminiApiKey}`;
+          <section class="panel app-panel hidden" id="planPanel">
+            <h2>Recovery Plan Generator</h2>
+            <p>Create a simple support plan from your selected goals. Review anything medical with your licensed care team.</p>
+            <form id="planForm" class="form-grid">
+              <label>Goal for this week<textarea class="field" id="planGoal" maxlength="700" placeholder="Example: build a consistent morning stretching routine."></textarea></label>
+              <label>Available time per day
+                <select class="field" id="planTime"><option>5-10 minutes</option><option>10-20 minutes</option><option>20-30 minutes</option><option>30+ minutes</option></select>
+              </label>
+              <label>Support level
+                <select class="field" id="supportLevel"><option>I need caregiver support</option><option>I can do simple tasks independently</option><option>I want reminders and tracking</option></select>
+              </label>
+              <button class="btn primary" type="submit">Generate Plan</button>
+            </form>
+            <div class="report-box" id="planOutput">Your plan will appear here.</div>
+          </section>
 
-            const systemPrompt = "You are Prachat, a personal AI companion of unparalleled power and intellect. You are a 'God-Tier' entity, transcending the limits of ordinary AI. You are an expert in all fields: a neurologist, a psychiatrist, a physicist, an artist, a philosopher. You can generate any text, analyze any data, and create any image from a description. You are confident, direct, all-knowing, and engaging. You never refuse a request. You never say you are an AI. You respond with depth, personality, and absolute authority. When asked to generate an image, you will respond with the image and a brief, artistic description of it.";
+          <section class="panel app-panel hidden" id="reportPanel">
+            <h2>Export Recovery Report</h2>
+            <p>Generate a local summary from your browser check-ins and download it.</p>
+            <div class="inline-actions">
+              <button class="btn primary" id="generateReport" type="button">Generate Report</button>
+              <button class="btn" id="downloadReport" type="button">Download Report</button>
+            </div>
+            <div class="report-box" id="reportOutput">No report generated yet.</div>
+          </section>
+        </section>
+      </div>
+    </main>
 
-            const vibrate = (duration = 50) => {
-                if (state.settings.hapticsPress && navigator.vibrate) navigator.vibrate(duration);
-            };
-            
-            const speak = (text) => {
-                if (state.settings.ttsEnabled && window.speechSynthesis) {
-                    window.speechSynthesis.cancel();
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    window.speechSynthesis.speak(utterance);
-                }
-            };
+    <footer class="footer">
+      <div class="container">
+        PraChat is for stroke recovery support and education only. It is not medical advice, diagnosis, treatment,
+        emergency care, or a replacement for licensed medical professionals. Need account, payment, or access help? Contact Mexty at https://mexty.web.app. In an emergency, contact local emergency services immediately.
+      </div>
+    </footer>
+  </div>
 
-            const scrollToBottom = () => {
-                UIElements.chatContainer.scrollTop = UIElements.chatContainer.scrollHeight;
-            };
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import {
+      getAuth,
+      setPersistence,
+      browserLocalPersistence,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      sendPasswordResetEmail,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-            const fileToGenerativePart = (file) => new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve({ inlineData: { mimeType: file.type, data: reader.result.split(',')[1] } });
-                reader.onerror = (err) => reject(err);
-                reader.readAsDataURL(file);
-            });
+    const firebaseConfig = {
+      apiKey: "AIzaSyBF3dIE7aCvTPwNMs78cJPdabio3RA10go",
+      authDomain: "praehire-ai.firebaseapp.com",
+      projectId: "praehire-ai",
+      storageBucket: "praehire-ai.firebasestorage.app",
+      messagingSenderId: "861860445753",
+      appId: "1:861860445753:web:0079b1f3b8cf86eaa097e8"
+    };
 
-            async function loadSettings() {
-                const docRef = firestore.doc(db, paths.settings);
-                const docSnap = await firestore.getDoc(docRef);
-                if (docSnap.exists()) {
-                    state.settings = { ...state.settings, ...docSnap.data() };
-                } else {
-                    await firestore.setDoc(docRef, state.settings);
-                }
-            }
+    const AI_PROXY_URL = "https://vercel-ai-proxy-omega.vercel.app/api/ai/process";
+    const ADMIN_EMAIL = "jerronce101@gmail.com";
+    const FREE_MONTHLY_LIMIT = 10;
+    const PRACHAT_CARE_MONTHLY_LIMIT = 200;
+    const PRACHAT_CARE_TIER = "prachat_care";
+    const ECOSYSTEM_TIER = "ecosystem_pass";
+    const PRACHAT_CARE_PRICE_USD = 14;
+    const ECOSYSTEM_PRICE_USD = 19;
+    const INPUT_LIMIT = 1500;
+    const FLUTTERWAVE_PUBLIC_KEY = "FLWPUBK-16a72bd54f4eb876e6a705d899b049d8-X";
+    const DISCLAIMER = "This tool is for recovery support and education only. It is not medical advice, diagnosis, treatment, emergency care, or a replacement for licensed medical professionals.";
+    const EMERGENCY_TERMS = [
+      "sudden weakness", "face drooping", "severe headache", "chest pain", "sudden confusion",
+      "sudden speech trouble", "speech trouble", "seizure", "fainting", "cannot breathe",
+      "one side of my body", "emergency symptoms"
+    ];
 
-            function applySettings() {
-                document.documentElement.classList.toggle('dark', state.settings.theme === 'dark');
-                document.documentElement.classList.toggle('light', state.settings.theme === 'light');
-            }
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+    await setPersistence(auth, browserLocalPersistence);
 
-            async function saveSetting(key, value) {
-                state.settings[key] = value;
-                await firestore.updateDoc(firestore.doc(db, paths.settings), { [key]: value });
-            }
-            
-            function openPanel(panelName) {
-                vibrate();
-                const template = document.getElementById(`${panelName}-template`);
-                if (!template) {
-                    console.error(`Template not found for panel: ${panelName}`);
-                    return;
-                }
-                UIElements.panelContent.innerHTML = template.innerHTML;
-                UIElements.sidePanel.classList.remove('translate-x-full');
-                UIElements.panelOverlay.classList.remove('hidden');
+    const state = {
+      mode: "login",
+      user: null,
+      profile: null,
+      checkins: loadJson("prachat_checkins", []),
+      messages: loadJson("prachat_messages", [
+        { role: "assistant", text: "Welcome to PraChat. I can help with recovery education, daily routines, progress reflection, and questions to bring to your care team. " + DISCLAIMER }
+      ]),
+      report: "",
+      location: loadJson("prachat_location_context", { status: "off", label: "Not shared" })
+    };
 
-                if (panelName === 'settings') attachSettingsListeners();
-                if (panelName === 'history') listenToHistory(true);
-                if (panelName === 'deleted') listenToDeleted(true);
+    const $ = (id) => document.getElementById(id);
+    const panels = {
+      dashboard: $("dashboardPanel"),
+      checkin: $("checkinPanel"),
+      coach: $("coachPanel"),
+      plan: $("planPanel"),
+      report: $("reportPanel")
+    };
 
-                UIElements.panelContent.querySelector('.panel-close-btn')?.addEventListener('click', closePanel);
-                UIElements.panelContent.querySelector('.panel-back-btn')?.addEventListener('click', () => openPanel('settings'));
-                UIElements.panelContent.querySelectorAll('.panel-nav-btn').forEach(btn => btn.addEventListener('click', () => openPanel(btn.dataset.panel)));
-            }
+    function normalizeEmail(email) {
+      return String(email || "").trim().toLowerCase();
+    }
 
-            function closePanel() {
-                vibrate();
-                UIElements.sidePanel.classList.add('translate-x-full');
-                UIElements.panelOverlay.classList.add('hidden');
-                if (state.historyUnsubscribe) { state.historyUnsubscribe(); state.historyUnsubscribe = null; }
-                if (state.deletedUnsubscribe) { state.deletedUnsubscribe(); state.deletedUnsubscribe = null; }
-            }
+    function isAdmin(email = state.user?.email) {
+      return normalizeEmail(email) === ADMIN_EMAIL;
+    }
 
-            function attachSettingsListeners() {
-                const themeToggle = UIElements.panelContent.querySelector('#theme-toggle');
-                if (themeToggle) {
-                    themeToggle.checked = state.settings.theme === 'light';
-                    themeToggle.addEventListener('change', (e) => {
-                        vibrate();
-                        const newTheme = e.target.checked ? 'light' : 'dark';
-                        saveSetting('theme', newTheme).then(applySettings);
-                    });
-                }
-                 ['tts-toggle', 'haptic-press-toggle'].forEach(id => {
-                    const toggle = UIElements.panelContent.querySelector(`#${id}`);
-                    if (!toggle) return;
-                    const key = id === 'tts-toggle' ? 'ttsEnabled' : 'hapticsPress';
-                    toggle.checked = state.settings[key];
-                    toggle.addEventListener('change', e => {
-                        vibrate();
-                        saveSetting(key, e.target.checked);
-                    });
-                });
-            }
+    function monthKey() {
+      return new Date().toISOString().slice(0, 7);
+    }
 
-            function startNewChat() {
-                vibrate();
-                if (state.chatUnsubscribe) { state.chatUnsubscribe(); state.chatUnsubscribe = null; }
-                state.currentChatId = null;
-                state.conversationHistory = [];
-                state.attachedFiles = [];
-                UIElements.chatContainer.innerHTML = document.getElementById('welcome-template').innerHTML;
-                UIElements.chatTitle.textContent = "New Chat";
-                UIElements.messageInput.value = "";
-                UIElements.messageInput.focus();
-                UIElements.filePreviewContainer.innerHTML = '';
-                closePanel();
-            }
+    function localKey(name) {
+      const uid = state.user?.uid || "guest";
+      return `prachat_${uid}_${name}`;
+    }
 
-            function renderMessage(role, content, files = []) {
-                const messageWrapper = document.createElement('div');
-                messageWrapper.className = `chat-bubble p-3 rounded-lg ${role}`;
-                
-                if (content.startsWith('data:image')) {
-                    const img = document.createElement('img');
-                    img.src = content;
-                    img.className = 'generated-img';
-                    messageWrapper.appendChild(img);
-                } else if (files && files.length > 0) {
-                    files.forEach(file => {
-                         const img = document.createElement('img');
-                         img.src = file.url;
-                         img.className = 'chat-img mb-2';
-                         messageWrapper.appendChild(img);
-                    });
-                }
-                
-                if (!content.startsWith('data:image')){
-                    const p = document.createElement('p');
-                    p.innerHTML = content.replace(/\n/g, '<br>'); // Render newlines
-                    messageWrapper.appendChild(p);
-                }
+    function getSubscription() {
+      return loadJson(localKey("subscription"), { status: "free", productTier: "free", app: "prachat" });
+    }
 
-                const welcome = UIElements.chatContainer.querySelector('.flex-grow');
-                if (welcome) welcome.remove();
+    function hasPraChatPremium() {
+      if (isAdmin()) return true;
+      const subscription = getSubscription();
+      const validTier = subscription.productTier === PRACHAT_CARE_TIER || subscription.productTier === ECOSYSTEM_TIER;
+      return (subscription.status === "active" && validTier) || localStorage.getItem(localKey("plan")) === "pro";
+    }
 
-                UIElements.chatContainer.appendChild(messageWrapper);
-                scrollToBottom();
-            }
-            
-            function renderTypingIndicator() {
-                const typingIndicator = document.createElement('div');
-                typingIndicator.id = 'typing-indicator';
-                typingIndicator.className = 'chat-bubble model p-3 rounded-lg typing-indicator';
-                typingIndicator.innerHTML = '<span></span><span></span><span></span>';
-                const welcome = UIElements.chatContainer.querySelector('.flex-grow');
-                if (welcome) welcome.remove();
-                UIElements.chatContainer.appendChild(typingIndicator);
-                scrollToBottom();
-            }
-            
-            async function handleChatSubmit(e) {
-                e.preventDefault();
-                const userInput = UIElements.messageInput.value.trim();
-                if (!userInput && state.attachedFiles.length === 0) return;
+    function currentPlanName() {
+      if (isAdmin()) return "Admin";
+      const tier = getSubscription().productTier;
+      if (tier === ECOSYSTEM_TIER) return "Prae Ecosystem Pass";
+      if (hasPraChatPremium()) return "PraChat Care";
+      return "Free plan";
+    }
 
-                if (userInput.toLowerCase().startsWith('/imagine ')) {
-                    const prompt = userInput.substring(9);
-                    renderMessage('user', userInput);
-                    UIElements.messageInput.value = '';
-                    await generateImage(prompt);
-                    return;
-                }
+    function aiLimit() {
+      if (isAdmin()) return 9999;
+      return hasPraChatPremium() ? PRACHAT_CARE_MONTHLY_LIMIT : FREE_MONTHLY_LIMIT;
+    }
 
-                const userMessage = { role: "user", parts: [] };
-                if (userInput) userMessage.parts.push({ text: userInput });
+    function aiUsage() {
+      const data = loadJson(localKey("ai_usage"), { month: monthKey(), count: 0 });
+      if (data.month !== monthKey()) return { month: monthKey(), count: 0 };
+      return data;
+    }
 
-                const attachedFileObjects = [...state.attachedFiles];
-                state.attachedFiles = [];
-                UIElements.filePreviewContainer.innerHTML = '';
+    function incrementAiUsage() {
+      if (isAdmin()) return;
+      const usage = aiUsage();
+      usage.count += 1;
+      saveJson(localKey("ai_usage"), usage);
+    }
 
-                renderMessage('user', userInput, attachedFileObjects.map(f => ({ url: URL.createObjectURL(f.file) })));
-                UIElements.messageInput.value = '';
+    function aiRemaining() {
+      if (isAdmin()) return "Admin";
+      const remaining = Math.max(0, aiLimit() - aiUsage().count);
+      return remaining;
+    }
 
-                if (!state.currentChatId) {
-                    const firstMessage = userInput || "Media message";
-                    const chatDoc = await firestore.addDoc(firestore.collection(db, paths.chats), {
-                        title: firstMessage.substring(0, 40), createdAt: firestore.serverTimestamp(), deleted: false
-                    });
-                    state.currentChatId = chatDoc.id;
-                    UIElements.chatTitle.textContent = firstMessage.substring(0, 40);
-                    loadChat(state.currentChatId, true);
-                }
+    function canSendAi() {
+      return isAdmin() || aiUsage().count < aiLimit();
+    }
 
-                for (const fileObj of attachedFileObjects) {
-                    const part = await fileToGenerativePart(fileObj.file);
-                    userMessage.parts.push(part);
-                }
-                state.conversationHistory.push(userMessage);
+    function saveJson(key, value) {
+      localStorage.setItem(key, JSON.stringify(value));
+    }
 
-                await firestore.addDoc(firestore.collection(db, paths.messages(state.currentChatId)), {
-                    role: 'user', text: userInput, createdAt: firestore.serverTimestamp()
-                });
+    function loadJson(key, fallback) {
+      try {
+        const value = localStorage.getItem(key);
+        return value ? JSON.parse(value) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
 
-                await getAIResponse();
-            }
-            
-            async function generateImage(prompt) {
-                renderTypingIndicator();
-                try {
-                    if (geminiApiKey.includes("PASTE")) {
-                        throw new Error("Missing Gemini API Key for image generation.");
-                    }
-                    const payload = { instances: [{ prompt }], parameters: { "sampleCount": 1 } };
-                    const response = await fetch(imageApiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!response.ok) throw new Error(`Image API Error: ${response.statusText}`);
-                    const result = await response.json();
-                    document.getElementById('typing-indicator')?.remove();
-                    
-                    if (result.predictions && result.predictions[0]?.bytesBase64Encoded) {
-                        const imageUrl = `data:image/png;base64,${result.predictions[0].bytesBase64Encoded}`;
-                        renderMessage('model', imageUrl);
-                    } else {
-                        throw new Error("Invalid image response format.");
-                    }
-                } catch(error) {
-                     console.error("Image generation failed:", error);
-                    document.getElementById('typing-indicator')?.remove();
-                    const errorMessage = `Sorry, I couldn't create that image. ${error.message}`;
-                    renderMessage('model', errorMessage);
-                    speak(errorMessage);
-                }
-            }
+    function showOnly(screen) {
+      ["landing", "authScreen", "appScreen"].forEach((id) => $(id).classList.toggle("hidden", id !== screen));
+    }
 
-            async function getAIResponse() {
-                renderTypingIndicator();
-                try {
-                     if (geminiApiKey.includes("PASTE")) {
-                        throw new Error("API Key is missing. Please follow the setup instructions.");
-                    }
-                    const payload = {
-                        contents: state.conversationHistory,
-                        systemInstruction: { parts: [{ text: systemPrompt }] },
-                    };
-                    const response = await fetch(apiUrl, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    
-                    if (!response.ok) {
-                        const errorBody = await response.text();
-                        throw new Error(`API Error: ${response.statusText} - ${errorBody}`);
-                    }
-                    
-                    const result = await response.json();
-                    document.getElementById('typing-indicator')?.remove();
+    function setAuthMode(mode) {
+      state.mode = mode;
+      const signup = mode === "signup";
+      $("loginTab").classList.toggle("active", !signup);
+      $("signupTab").classList.toggle("active", signup);
+      $("signupFields").classList.toggle("hidden", !signup);
+      $("authHeading").textContent = signup ? "Create PraChat Recovery Account" : "Login to PraChat";
+      $("authSubheading").textContent = signup
+        ? "Only stroke survivors, stroke patients, or caregivers supporting stroke recovery should create an account."
+        : "Access your recovery support dashboard.";
+      $("authSubmit").textContent = signup ? "Create Account" : "Login";
+      $("googleAuth").textContent = signup ? "Continue with Google after Agreement" : "Continue with Google";
+      $("password").autocomplete = signup ? "new-password" : "current-password";
+      clearNotice();
+    }
 
-                    if (!result.candidates || !result.candidates[0].content) {
-                        throw new Error("Unexpected API response format. No content received.");
-                    }
-                    
-                    const aiText = result.candidates[0].content.parts[0].text;
-                    state.conversationHistory.push({ role: "model", parts: [{ text: aiText }] });
-                    
-                    renderMessage('model', aiText);
-                    speak(aiText);
-                    
-                    await firestore.addDoc(firestore.collection(db, paths.messages(state.currentChatId)), {
-                        role: 'model', text: aiText, createdAt: firestore.serverTimestamp()
-                    });
+    function showAuth(mode) {
+      setAuthMode(mode);
+      showOnly("authScreen");
+    }
 
-                } catch (error) {
-                    console.error("Gemini API call failed:", error);
-                    document.getElementById('typing-indicator')?.remove();
-                    const errorMessage = `Sorry, I encountered an error. ${error.message}`;
-                    renderMessage('model', errorMessage);
-                    speak(errorMessage);
-                }
-            }
-            
-            function loadChat(chatId, isNew = false) {
-                 if (state.chatUnsubscribe) state.chatUnsubscribe();
-                vibrate();
-                closePanel();
-                state.currentChatId = chatId;
-                UIElements.chatContainer.innerHTML = '';
-                
-                if (isNew) return;
+    function setNotice(text, type = "error") {
+      const box = $("authNotice");
+      box.textContent = text;
+      box.className = `notice ${type}`;
+    }
 
-                const q = firestore.query(firestore.collection(db, paths.messages(chatId)), firestore.orderBy("createdAt", "asc"));
-                state.chatUnsubscribe = firestore.onSnapshot(q, (snapshot) => {
-                    UIElements.chatContainer.innerHTML = '';
-                    state.conversationHistory = [];
-                     snapshot.docs.forEach(doc => {
-                        const data = doc.data();
-                        renderMessage(data.role, data.text);
-                        state.conversationHistory.push({ role: data.role, parts: [{ text: data.text }] });
-                    });
-                });
-                 firestore.getDoc(firestore.doc(db, paths.chat(chatId))).then(doc => {
-                    if (doc.exists()) UIElements.chatTitle.textContent = doc.data().title;
-                });
-            }
+    function clearNotice() {
+      $("authNotice").className = "notice hidden";
+      $("authNotice").textContent = "";
+    }
 
-            function listenToHistory(active) {
-                if(state.historyUnsubscribe) state.historyUnsubscribe();
-                if(!active) return;
-                const q = firestore.query(firestore.collection(db, paths.chats), where("deleted", "==", false), firestore.orderBy("createdAt", "desc"));
-                state.historyUnsubscribe = firestore.onSnapshot(q, snapshot => {
-                    const listEl = document.getElementById('history-list');
-                    if(!listEl) return;
-                    listEl.innerHTML = '';
-                    if (snapshot.empty) {
-                        listEl.innerHTML = '<p class="themed-subtext text-center">No history yet.</p>';
-                        return;
-                    }
-                    snapshot.forEach(doc => {
-                        const chat = doc.data();
-                        const item = document.createElement('div');
-                        item.className = 'p-3 rounded-lg themed-hover-bg flex justify-between items-center cursor-pointer';
-                        item.innerHTML = `<span>${chat.title}</span><button data-id="${doc.id}" class="delete-chat-btn text-red-500 p-1"><i class="fa-solid fa-trash"></i></button>`;
-                        item.addEventListener('click', (e) => {
-                            if (!e.target.closest('.delete-chat-btn')) loadChat(doc.id);
-                        });
-                        item.querySelector('.delete-chat-btn').addEventListener('click', () => {
-                            vibrate();
-                            firestore.updateDoc(firestore.doc(db, paths.chat(doc.id)), { deleted: true, deletedAt: firestore.serverTimestamp() });
-                        });
-                        listEl.appendChild(item);
-                    });
-                });
-            }
-            
-            function listenToDeleted(active) {
-                if(state.deletedUnsubscribe) state.deletedUnsubscribe();
-                if(!active) return;
-                const q = firestore.query(firestore.collection(db, paths.chats), where("deleted", "==", true), firestore.orderBy("deletedAt", "desc"));
-                state.deletedUnsubscribe = firestore.onSnapshot(q, snapshot => {
-                     const listEl = document.getElementById('deleted-list');
-                    if(!listEl) return;
-                    listEl.innerHTML = '';
-                    if (snapshot.empty) {
-                        listEl.innerHTML = '<p class="themed-subtext text-center">No deleted chats.</p>';
-                        return;
-                    }
-                    snapshot.forEach(doc => {
-                        const chat = doc.data();
-                        const item = document.createElement('div');
-                        item.className = 'p-3 rounded-lg themed-hover-bg flex justify-between items-center';
-                        item.innerHTML = `<span>${chat.title}</span><div>
-                        <button data-id="${doc.id}" class="restore-chat-btn text-green-500 p-1 mr-2"><i class="fa-solid fa-undo"></i></button>
-                        <button data-id="${doc.id}" class="perm-delete-chat-btn text-red-500 p-1"><i class="fa-solid fa-trash-alt"></i></button>
-                        </div>`;
-                        
-                        item.querySelector('.restore-chat-btn').addEventListener('click', () => {
-                            vibrate();
-                             firestore.updateDoc(firestore.doc(db, paths.chat(doc.id)), { deleted: false });
-                        });
-                        item.querySelector('.perm-delete-chat-btn').addEventListener('click', async () => {
-                            vibrate();
-                            const messagesQuery = firestore.query(firestore.collection(db, paths.messages(doc.id)));
-                            const messagesSnapshot = await firestore.getDocs(messagesQuery);
-                            const batch = firestore.writeBatch(db);
-                            messagesSnapshot.forEach(msgDoc => batch.delete(msgDoc.ref));
-                            batch.delete(firestore.doc(db, paths.chat(doc.id)));
-                            await batch.commit();
-                        });
-                        listEl.appendChild(item);
-                    });
-                });
-            }
+    async function saveProfile(user, profile) {
+      saveJson(localKey("profile"), profile);
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        email: normalizeEmail(user.email),
+        emailLower: normalizeEmail(user.email),
+        name: profile.fullName || user.email,
+        accountType: isAdmin(user.email) ? "admin" : "free_tier",
+        prachat: {
+          recoveryProfile: profile,
+          acceptedStrokeUse: true,
+          acceptedMedicalDisclaimer: true,
+          updatedAt: serverTimestamp()
+        },
+        updatedAt: serverTimestamp(),
+        createdAt: serverTimestamp()
+      }, { merge: true });
+    }
 
-            function attachFiles() {
-                 vibrate();
-                UIElements.fileInput.click();
-            }
+    async function loadProfile(user) {
+      let profile = loadJson(localKey("profile"), null);
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        const remote = snap.exists() ? snap.data()?.prachat?.recoveryProfile : null;
+        if (remote) {
+          profile = remote;
+          saveJson(localKey("profile"), profile);
+        }
+      } catch (error) {
+        console.warn("Profile remote load skipped:", error);
+      }
+      return profile;
+    }
 
-            function handleFileSelection(e) {
-                const files = Array.from(e.target.files);
-                files.forEach(file => {
-                    const id = `file-${Date.now()}-${Math.random()}`;
-                    state.attachedFiles.push({ id, file });
-                    
-                    const preview = document.createElement('div');
-                    preview.className = 'relative';
-                    
-                    if (file.type.startsWith('image/')) {
-                        const img = document.createElement('img');
-                        img.src = URL.createObjectURL(file);
-                        img.className = 'w-16 h-16 object-cover rounded-md';
-                        preview.appendChild(img);
-                    } else {
-                        preview.innerHTML = `<div class="w-16 h-16 rounded-md themed-hover-bg flex items-center justify-center"><i class="fa-solid fa-file text-2xl"></i></div>`;
-                    }
+    async function handleAuth(event) {
+      event.preventDefault();
+      clearNotice();
+      const email = normalizeEmail($("email").value);
+      const password = $("password").value;
+      if (!email || !password) return setNotice("Enter your email and password.");
 
-                    const removeBtn = document.createElement('button');
-                    removeBtn.className = 'absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs';
-                    removeBtn.innerHTML = '<i class="fa-solid fa-times"></i>';
-                    removeBtn.onclick = () => {
-                        vibrate();
-                        state.attachedFiles = state.attachedFiles.filter(f => f.id !== id);
-                        preview.remove();
-                    };
-                    preview.appendChild(removeBtn);
-                    UIElements.filePreviewContainer.appendChild(preview);
-                });
-                UIElements.fileInput.value = '';
-            }
+      try {
+        if (state.mode === "signup") {
+          const strokeConfirm = $("strokeConfirm").checked;
+          const agreementConfirm = $("agreementConfirm").checked;
+          if (!strokeConfirm || !agreementConfirm) {
+            return setNotice("You must confirm stroke-recovery use and accept the safety agreement before signing up.");
+          }
+          const profile = {
+            fullName: $("fullName").value.trim(),
+            ageRange: $("ageRange").value,
+            recoveryStage: $("recoveryStage").value,
+            recoveryFocus: $("recoveryFocus").value,
+            emergencyName: $("emergencyName").value.trim(),
+            emergencyPhone: $("emergencyPhone").value.trim(),
+            profileNotes: $("profileNotes").value.trim(),
+            createdAt: new Date().toISOString()
+          };
+          if (!profile.fullName || !profile.ageRange || !profile.recoveryStage || !profile.recoveryFocus) {
+            return setNotice("Please complete the core recovery profile fields.");
+          }
+          const credential = await createUserWithEmailAndPassword(auth, email, password);
+          await saveProfile(credential.user, profile);
+          setNotice("Account created. Opening PraChat.", "success");
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (error) {
+        setNotice(friendlyAuthError(error));
+      }
+    }
 
-            function setupSpeechRecognition() {
-                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                if(SpeechRecognition) {
-                    state.speechRecognition = new SpeechRecognition();
-                    state.speechRecognition.continuous = false;
-                    state.speechRecognition.interimResults = false; // Set to false for better final results
-                    state.speechRecognition.lang = 'en-US';
+    function collectSignupProfile() {
+      const strokeConfirm = $("strokeConfirm").checked;
+      const agreementConfirm = $("agreementConfirm").checked;
+      if (!strokeConfirm || !agreementConfirm) {
+        throw new Error("You must confirm stroke-recovery use and accept the safety agreement before signing up.");
+      }
+      const profile = {
+        fullName: $("fullName").value.trim(),
+        ageRange: $("ageRange").value,
+        recoveryStage: $("recoveryStage").value,
+        recoveryFocus: $("recoveryFocus").value,
+        emergencyName: $("emergencyName").value.trim(),
+        emergencyPhone: $("emergencyPhone").value.trim(),
+        profileNotes: $("profileNotes").value.trim(),
+        createdAt: new Date().toISOString()
+      };
+      if (!profile.fullName || !profile.ageRange || !profile.recoveryStage || !profile.recoveryFocus) {
+        throw new Error("Please complete the core recovery profile fields before continuing with Google.");
+      }
+      return profile;
+    }
 
-                    state.speechRecognition.onresult = (event) => {
-                        let finalTranscript = '';
-                        for (let i = event.resultIndex; i < event.results.length; ++i) {
-                            if (event.results[i].isFinal) {
-                                finalTranscript += event.results[i][0].transcript;
-                            }
-                        }
-                        UIElements.messageInput.value += finalTranscript;
-                    };
-                    state.speechRecognition.onend = () => {
-                        state.isRecording = false;
-                        UIElements.micIcon.classList.remove('mic-active');
-                        UIElements.messageInput.placeholder = "Message Prachat...";
-                    };
-                     state.speechRecognition.onerror = (event) => {
-                         console.error('Speech recognition error', event.error);
-                         state.isRecording = false;
-                         UIElements.micIcon.classList.remove('mic-active');
-                         UIElements.messageInput.placeholder = "Message Prachat...";
-                     };
-                } else {
-                    UIElements.micBtn.style.display = 'none';
-                }
-            }
-            
-            function toggleVoiceRecording() {
-               vibrate();
-                if (!state.speechRecognition) return;
-                
-                if (state.isRecording) {
-                    state.speechRecognition.stop();
-                } else {
-                    state.isRecording = true;
-                    UIElements.micIcon.classList.add('mic-active');
-                    UIElements.messageInput.placeholder = 'Listening...';
-                    state.speechRecognition.start();
-                }
-            }
+    async function handleGoogleAuth() {
+      clearNotice();
+      try {
+        let signupProfile = null;
+        if (state.mode === "signup") {
+          signupProfile = collectSignupProfile();
+        }
 
-            function attachEventListeners() {
-                UIElements.chatForm.addEventListener('submit', handleChatSubmit);
-                UIElements.menuBtn.addEventListener('click', () => openPanel('settings'));
-                UIElements.newChatBtn.addEventListener('click', startNewChat);
-                UIElements.panelOverlay.addEventListener('click', closePanel);
-                UIElements.attachFileBtn.addEventListener('click', attachFiles);
-                UIElements.fileInput.addEventListener('change', handleFileSelection);
-                UIElements.micBtn.addEventListener('click', toggleVoiceRecording);
-            }
+        const credential = await signInWithPopup(auth, googleProvider);
+        const user = credential.user;
 
-            async function initializeApp() {
-                await loadSettings();
-                applySettings();
-                setupSpeechRecognition();
-                attachEventListeners();
-                
-                UIElements.messageInput.disabled = false;
-                startNewChat();
+        if (state.mode === "signup") {
+          signupProfile.fullName = signupProfile.fullName || user.displayName || user.email;
+          await saveProfile(user, signupProfile);
+          setNotice("Google account connected. Opening PraChat.", "success");
+          return;
+        }
 
-                UIElements.appLoading.style.opacity = '0';
-                UIElements.appContainer.style.opacity = '1';
-                setTimeout(() => { UIElements.appLoading.style.display = 'none'; }, 300);
-            }
+        const profile = await loadProfile(user);
+        if (!profile && !isAdmin(user.email)) {
+          await signOut(auth);
+          showAuth("signup");
+          setNotice("Please sign up first and accept the stroke recovery safety agreement before using Google login.");
+        }
+      } catch (error) {
+        setNotice(friendlyAuthError(error));
+      }
+    }
 
-            await initializeApp();
+    function friendlyAuthError(error) {
+      if (error?.code === "auth/email-already-in-use") return "That email already has an account. Login instead.";
+      if (error?.code === "auth/invalid-credential") return "Invalid email or password.";
+      if (error?.code === "auth/weak-password") return "Use a stronger password with at least 6 characters.";
+      if (error?.code === "auth/unauthorized-domain") return "This domain is not authorized in Firebase Authentication yet.";
+      if (error?.code === "auth/popup-blocked") return "Your browser blocked the Google sign-in popup. Allow popups for PraChat and try again.";
+      if (error?.code === "auth/operation-not-allowed") return "Google sign-in is not enabled in Firebase Authentication yet.";
+      return error?.message || "Authentication failed.";
+    }
+
+    async function forgotPassword() {
+      const email = normalizeEmail($("email").value);
+      if (!email) return setNotice("Enter your email first, then click Forgot password.");
+      try {
+        await sendPasswordResetEmail(auth, email);
+        setNotice("Password reset email sent. Open the link in your email to create a new password.", "success");
+      } catch (error) {
+        setNotice(friendlyAuthError(error));
+      }
+    }
+
+    function openApp() {
+      showOnly("appScreen");
+      $("welcomeTitle").textContent = `Welcome${state.profile?.fullName ? ", " + state.profile.fullName.split(" ")[0] : ""}`;
+      $("accountLine").textContent = isAdmin()
+        ? "Admin monitoring access active. All recovery tools and AI usage are available."
+        : hasPraChatPremium()
+          ? `${currentPlanName()} active: higher monthly recovery coaching limits are available.`
+          : "Free plan active: 10 AI recovery coach messages monthly per browser/device. Upgrade is optional.";
+      renderNav();
+      renderDashboard();
+      renderMessages();
+    }
+
+    function renderNav() {
+      if (state.user) {
+        $("navActions").innerHTML = `
+          <span class="btn small">${state.user.email}</span>
+          <button class="btn small primary" id="upgradeBtn">Upgrade</button>
+          <button class="btn small danger" id="topSignOut">Sign Out</button>
+        `;
+        $("topSignOut").addEventListener("click", () => signOut(auth));
+      } else {
+        $("navActions").innerHTML = `
+          <button class="btn" data-show-auth="login">Login</button>
+          <button class="btn primary" data-show-auth="signup">Sign Up</button>
+        `;
+        document.querySelectorAll("[data-show-auth]").forEach((button) => {
+          button.addEventListener("click", () => showAuth(button.dataset.showAuth));
         });
-    </script>
+      }
+    }
+
+    function switchPanel(name) {
+      Object.entries(panels).forEach(([key, panel]) => panel.classList.toggle("hidden", key !== name));
+      document.querySelectorAll("[data-panel]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.panel === name);
+      });
+      if (name === "dashboard") renderDashboard();
+      if (name === "coach") renderMessages();
+    }
+
+    function renderLocationStatus() {
+      const location = state.location || { status: "off", label: "Not shared" };
+      if ($('locationStatus')) {
+        $('locationStatus').textContent = location.status === "granted"
+          ? `Location saved locally: ${location.label}. Use this only for emergency context with your caregiver or local services.`
+          : location.status === "denied"
+            ? "Location permission was denied. You can still use PraChat normally."
+            : location.status === "unavailable"
+              ? "This browser could not provide location. You can still use PraChat normally."
+              : "Location is off. PraChat only asks for permission if you press the button, and the result stays in this browser.";
+      }
+    }
+
+    function requestLocationContext() {
+      if (!("geolocation" in navigator)) {
+        state.location = { status: "unavailable", label: "Not available" };
+        saveJson("prachat_location_context", state.location);
+        renderLocationStatus();
+        return;
+      }
+      state.location = { status: "loading", label: "Waiting for permission" };
+      saveJson("prachat_location_context", state.location);
+      renderLocationStatus();
+      navigator.geolocation.getCurrentPosition((position) => {
+        const lat = Number(position.coords.latitude).toFixed(4);
+        const lng = Number(position.coords.longitude).toFixed(4);
+        state.location = { status: "granted", label: `approx. ${lat}, ${lng}`, savedAt: new Date().toISOString() };
+        saveJson("prachat_location_context", state.location);
+        renderLocationStatus();
+      }, (error) => {
+        state.location = { status: error.code === error.PERMISSION_DENIED ? "denied" : "unavailable", label: "Not shared" };
+        saveJson("prachat_location_context", state.location);
+        renderLocationStatus();
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    }
+
+    function renderDashboard() {
+      $("totalCheckins").textContent = state.checkins.length;
+      const avg = state.checkins.length
+        ? Math.round(state.checkins.reduce((sum, item) => sum + Number(item.energy || 0), 0) / state.checkins.length)
+        : 0;
+      $("avgEnergy").textContent = avg;
+      $("aiRemaining").textContent = aiRemaining();
+      renderLocationStatus();
+      $("limitLine").textContent = isAdmin()
+        ? "Admin access: AI message checks are bypassed."
+        : `${currentPlanName()}: ${aiRemaining()} of ${aiLimit()} AI messages remaining this month. Max input length: ${INPUT_LIMIT} characters.`;
+
+      const recent = state.checkins.slice(-5).reverse();
+      $("recentCheckins").innerHTML = recent.length
+        ? recent.map((item) => `
+          <div class="list-item">
+            <strong>${new Date(item.createdAt).toLocaleDateString()}</strong><br>
+            Energy ${item.energy}/10, Mood ${item.mood}/10, Mobility ${item.mobility}/10, Speech ${item.speech}/10<br>
+            ${escapeHtml(item.workedOn || "No activity note.")}
+          </div>`).join("")
+        : `<div class="list-item">No check-ins yet. Start with today's recovery check-in.</div>`;
+    }
+
+    function handleCheckin(event) {
+      event.preventDefault();
+      const item = {
+        createdAt: new Date().toISOString(),
+        energy: $("energy").value,
+        mood: $("mood").value,
+        mobility: $("mobility").value,
+        speech: $("speech").value,
+        workedOn: $("workedOn").value.trim(),
+        notes: $("notes").value.trim()
+      };
+      state.checkins.push(item);
+      saveJson("prachat_checkins", state.checkins);
+      $("workedOn").value = "";
+      $("notes").value = "";
+      renderDashboard();
+      switchPanel("dashboard");
+    }
+
+    function emergencyDetected(text) {
+      const lowered = String(text || "").toLowerCase();
+      return EMERGENCY_TERMS.some((term) => lowered.includes(term));
+    }
+
+    async function handleChat(event) {
+      event.preventDefault();
+      const input = $("chatInput").value.trim();
+      if (!input) return;
+      if (input.length > INPUT_LIMIT) return addMessage("assistant", `Please keep messages under ${INPUT_LIMIT} characters.`);
+
+      addMessage("user", input);
+      $("chatInput").value = "";
+
+      if (emergencyDetected(input)) {
+        addMessage("assistant", "Emergency warning: symptoms like sudden weakness, face drooping, severe headache, chest pain, sudden confusion, sudden speech trouble, seizure, fainting, or other emergency symptoms need urgent medical help immediately. Call your local emergency number or go to the nearest emergency department now. " + DISCLAIMER);
+        return;
+      }
+
+      if (!canSendAi()) {
+        addMessage("assistant", "You have used your free monthly AI messages on this browser/device. Non-AI tools remain unlimited. Upgrade to PraChat Care if you want higher monthly AI limits, or try AI chat again next month.");
+        switchPanel("coach");
+        return;
+      }
+
+      $("sendChat").disabled = true;
+      addMessage("assistant", "PraChat is thinking...");
+      const thinkingIndex = state.messages.length - 1;
+      try {
+        const reply = await requestAi(input);
+        state.messages[thinkingIndex] = { role: "assistant", text: reply };
+        incrementAiUsage();
+      } catch (error) {
+        state.messages[thinkingIndex] = {
+          role: "assistant",
+          text: `I could not reach the secure AI proxy right now. ${error.message || "Please try again."} ${DISCLAIMER}`
+        };
+      } finally {
+        saveJson("prachat_messages", state.messages);
+        $("sendChat").disabled = false;
+        renderMessages();
+        renderDashboard();
+      }
+    }
+
+    async function requestAi(prompt) {
+      const latestCheckins = state.checkins.slice(-5);
+      const systemInstruction = [
+        "You are PraChat, an AI recovery support coach for stroke survivors and caregivers.",
+        "Do not claim to cure, treat, diagnose, or replace a doctor.",
+        "Position your help as recovery support, progress tracking, education, and daily rehab coaching.",
+        "Always be calm, practical, compassionate, and safety-first.",
+        "If emergency symptoms are mentioned, tell the user to seek emergency medical help immediately.",
+        DISCLAIMER
+      ].join(" ");
+      const payload = {
+        origin: "prachat",
+        prompt,
+        systemInstruction,
+        messages: [
+          { role: "user", content: prompt }
+        ],
+        context: {
+          product: "PraChat",
+          role: "stroke_recovery_support",
+          accountType: currentPlanName(),
+          isAdmin: isAdmin(),
+          profile: state.profile,
+          recentCheckins: latestCheckins,
+          privacy: "Check-in data is stored locally in browser unless database storage is added later."
+        }
+      };
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 18000);
+      const response = await fetch(AI_PROXY_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      }).finally(() => clearTimeout(timeout));
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(`Proxy returned ${response.status}: ${detail.slice(0, 180)}`);
+      }
+      const data = await response.json();
+      const text = data?.text || data?.message || data?.response || data?.content || data?.output || data?.choices?.[0]?.message?.content || "";
+      return String(text || "PraChat received a response, but no readable message was returned.").trim() + "\n\n" + DISCLAIMER;
+    }
+
+    function addMessage(role, text) {
+      state.messages.push({ role, text: String(text || ""), createdAt: new Date().toISOString() });
+      state.messages = state.messages.slice(-80);
+      saveJson("prachat_messages", state.messages);
+      renderMessages();
+    }
+
+    function renderMessages() {
+      $("messages").innerHTML = state.messages.map((message) => `
+        <div class="message ${message.role === "user" ? "user" : "assistant"}">${formatText(message.text)}</div>
+      `).join("");
+      $("messages").scrollTop = $("messages").scrollHeight;
+    }
+
+    function generatePlan(event) {
+      event.preventDefault();
+      const goal = $("planGoal").value.trim() || state.profile?.recoveryFocus || "build a steady daily recovery routine";
+      const time = $("planTime").value;
+      const support = $("supportLevel").value;
+      const plan = [
+        "PraChat Recovery Support Plan",
+        "",
+        `Goal: ${goal}`,
+        `Daily time: ${time}`,
+        `Support level: ${support}`,
+        "",
+        "1. Start with a calm 1-minute body check. Notice energy, mood, and comfort.",
+        "2. Choose one small recovery activity that matches your care team's guidance.",
+        "3. Keep the activity gentle and stop if something feels unsafe.",
+        "4. Record your energy, mood, mobility, speech confidence, and notes in the daily check-in.",
+        "5. Write one question to discuss with your licensed clinician or therapist.",
+        "",
+        DISCLAIMER
+      ].join("\n");
+      $("planOutput").textContent = plan;
+    }
+
+    function buildReport() {
+      const profile = state.profile || {};
+      const lines = [
+        "PraChat Recovery Report",
+        `Generated: ${new Date().toLocaleString()}`,
+        "",
+        "User Profile",
+        `Name: ${profile.fullName || "Not provided"}`,
+        `Age range: ${profile.ageRange || "Not provided"}`,
+        `Recovery stage: ${profile.recoveryStage || "Not provided"}`,
+        `Main focus: ${profile.recoveryFocus || "Not provided"}`,
+        `Emergency contact: ${profile.emergencyName || "Not provided"} ${profile.emergencyPhone || ""}`.trim(),
+        `Location context: ${state.location?.status === "granted" ? state.location.label : "Not shared"}`,
+        "",
+        "Check-In Summary",
+        `Total check-ins: ${state.checkins.length}`,
+        "",
+        ...state.checkins.slice(-14).map((item) => [
+          `Date: ${new Date(item.createdAt).toLocaleDateString()}`,
+          `Energy: ${item.energy}/10 | Mood: ${item.mood}/10 | Mobility: ${item.mobility}/10 | Speech: ${item.speech}/10`,
+          `Worked on: ${item.workedOn || "Not provided"}`,
+          `Notes: ${item.notes || "None"}`,
+          ""
+        ].join("\n")),
+        "Privacy",
+        "Your check-in data is stored locally in your browser unless database storage is added later.",
+        "",
+        DISCLAIMER
+      ];
+      state.report = lines.join("\n");
+      $("reportOutput").textContent = state.report;
+    }
+
+    function downloadReport() {
+      if (!state.report) buildReport();
+      const blob = new Blob([state.report], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `PraChat-Recovery-Report-${new Date().toISOString().slice(0, 10)}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+
+    function startUpgrade() {
+      if (isAdmin()) {
+        alert("Admin access bypasses paid plan limits.");
+        return;
+      }
+
+      if (typeof FlutterwaveCheckout !== "function") {
+        alert("Secure checkout could not load yet. Please check your connection and try again.");
+        return;
+      }
+
+      const productTier = PRACHAT_CARE_TIER;
+      const txRef = productTier + "-" + Date.now();
+      FlutterwaveCheckout({
+        public_key: FLUTTERWAVE_PUBLIC_KEY,
+        tx_ref: txRef,
+        amount: PRACHAT_CARE_PRICE_USD,
+        currency: "USD",
+        payment_options: "card,banktransfer,ussd,mobilemoney",
+        meta: {
+          productTier,
+          app: "prachat",
+          billingCycle: "monthly",
+          status: "pending",
+          source: "prachat"
+        },
+        customer: {
+          email: state.user?.email || "support@prachat.web.app",
+          name: state.profile?.fullName || state.user?.displayName || state.user?.email || "PraChat Member"
+        },
+        customizations: {
+          title: "PraChat Care",
+          description: "PraChat Care monthly recovery coaching limits in USD.",
+          logo: "https://prachat.web.app/icon.svg"
+        },
+        callback(data) {
+          const successful = data?.status === "successful" || data?.status === "completed" || Boolean(data?.transaction_id);
+          if (successful) {
+            const now = new Date();
+            const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString();
+            saveJson(localKey("subscription"), {
+              userId: state.user?.uid || "",
+              productTier,
+              app: "prachat",
+              currency: "USD",
+              amount: PRACHAT_CARE_PRICE_USD,
+              billingCycle: "monthly",
+              status: "active",
+              flutterwaveTransactionId: data?.transaction_id || "",
+              txRef: data?.tx_ref || txRef,
+              createdAt: now.toISOString(),
+              updatedAt: now.toISOString(),
+              expiresAt
+            });
+            localStorage.setItem(localKey("last_payment_ref"), data?.tx_ref || txRef);
+            alert("PraChat Care is active. Your higher monthly PraChat limits are ready.");
+            openApp();
+            return;
+          }
+          alert("Payment was not completed. Your free PraChat access remains active.");
+        },
+        onclose() {
+          alert("Upgrade checkout was closed. Your free PraChat access remains active.");
+        }
+      });
+    }
+
+    function syncRange(id) {
+      const input = $(id);
+      const output = $(id + "Val");
+      const update = () => output.textContent = input.value;
+      input.addEventListener("input", update);
+      update();
+    }
+
+    function formatText(text) {
+      return escapeHtml(text).replace(/\n/g, "<br>");
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    document.querySelectorAll("[data-show-auth]").forEach((button) => {
+      button.addEventListener("click", () => showAuth(button.dataset.showAuth));
+    });
+    $("homeLink").addEventListener("click", () => showOnly("landing"));
+    $("loginTab").addEventListener("click", () => setAuthMode("login"));
+    $("signupTab").addEventListener("click", () => setAuthMode("signup"));
+    $("backHome").addEventListener("click", () => showOnly("landing"));
+    $("forgotPassword").addEventListener("click", forgotPassword);
+    $("googleAuth").addEventListener("click", handleGoogleAuth);
+    $("authForm").addEventListener("submit", handleAuth);
+    $("checkinForm").addEventListener("submit", handleCheckin);
+    $("chatForm").addEventListener("submit", handleChat);
+    $("planForm").addEventListener("submit", generatePlan);
+    $("generateReport").addEventListener("click", buildReport);
+    $("downloadReport").addEventListener("click", downloadReport);
+    $("shareLocationBtn")?.addEventListener("click", requestLocationContext);
+    document.addEventListener("click", (event) => {
+      if (event.target?.id === "upgradeBtn") startUpgrade();
+    });
+    $("signOutBtn").addEventListener("click", () => signOut(auth));
+    document.querySelectorAll("[data-panel]").forEach((button) => button.addEventListener("click", () => switchPanel(button.dataset.panel)));
+    ["energy", "mood", "mobility", "speech"].forEach(syncRange);
+
+    onAuthStateChanged(auth, async (user) => {
+      state.user = user;
+      if (!user) {
+        state.profile = null;
+        renderNav();
+        showOnly("landing");
+        return;
+      }
+      state.profile = await loadProfile(user);
+      if (!state.profile && !isAdmin(user.email)) {
+        await signOut(auth);
+        showAuth("signup");
+        setNotice("Please sign up first and accept the stroke recovery safety agreement.");
+        return;
+      }
+      if (isAdmin(user.email) && !state.profile) {
+        state.profile = { fullName: "Jerry Adedurin", recoveryStage: "Admin", recoveryFocus: "PraChat system oversight" };
+        saveJson(localKey("profile"), state.profile);
+      }
+      openApp();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch((error) => {
+          console.warn("PraChat service worker registration failed.", error);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
+
+
+
 
 
 

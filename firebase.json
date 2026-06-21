@@ -1,0 +1,78 @@
+﻿{
+    "firestore":  {
+                      "rules":  "firestore.rules"
+                  },
+    "hosting":  {
+                    "target":  "prachat",
+                    "public":  "www",
+                    "ignore":  [
+                                   "firebase.json",
+                                   "**/.*",
+                                   "**/node_modules/**",
+                                   "**/*.map"
+                               ],
+                    "rewrites":  [
+                                     {
+                                         "source":  "**",
+                                         "destination":  "/index.html"
+                                     }
+                                 ],
+                    "headers":  [
+                                    {
+                                        "source":  "**/*.@(svg|png|jpg|jpeg|webp|ico)",
+                                        "headers":  [
+                                                        {
+                                                            "key":  "Cache-Control",
+                                                            "value":  "public, max-age=86400"
+                                                        },
+                                                        {
+                                                            "key":  "Content-Security-Policy",
+                                                            "value":  "default-src \u0027self\u0027; base-uri \u0027self\u0027; object-src \u0027none\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027 https://checkout.flutterwave.com https://*.flutterwave.com https://accounts.google.com; script-src \u0027self\u0027 \u0027unsafe-inline\u0027 https://www.gstatic.com https://apis.google.com https://accounts.google.com https://checkout.flutterwave.com https://browser.sentry-cdn.com; style-src \u0027self\u0027 \u0027unsafe-inline\u0027 https://accounts.google.com; img-src \u0027self\u0027 data: blob: https://prachat.web.app https://praehire-ai.firebaseapp.com https://www.gstatic.com https://ssl.gstatic.com https://lh3.googleusercontent.com https://*.googleusercontent.com https://*.flutterwave.com; font-src \u0027self\u0027 data: https://fonts.gstatic.com; connect-src \u0027self\u0027 https://vercel-ai-proxy-omega.vercel.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://apis.google.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://praehire-ai.firebaseapp.com https://firebasestorage.googleapis.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.ingest.us.sentry.io https://*.sentry.io https://checkout.flutterwave.com https://*.flutterwave.com; frame-src \u0027self\u0027 https://praehire-ai.firebaseapp.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://checkout.flutterwave.com https://*.flutterwave.com; worker-src \u0027self\u0027 blob:; manifest-src \u0027self\u0027; media-src \u0027self\u0027 blob: data:; upgrade-insecure-requests"
+                                                        }
+                                                    ]
+                                    },
+                                    {
+                                        "source":  "**/*.@(html|js|css|json)",
+                                        "headers":  [
+                                                        {
+                                                            "key":  "Cache-Control",
+                                                            "value":  "no-cache, no-store, must-revalidate"
+                                                        },
+                                                        {
+                                                            "key":  "Content-Security-Policy",
+                                                            "value":  "default-src \u0027self\u0027; base-uri \u0027self\u0027; object-src \u0027none\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027 https://checkout.flutterwave.com https://*.flutterwave.com https://accounts.google.com; script-src \u0027self\u0027 \u0027unsafe-inline\u0027 https://www.gstatic.com https://apis.google.com https://accounts.google.com https://checkout.flutterwave.com https://browser.sentry-cdn.com; style-src \u0027self\u0027 \u0027unsafe-inline\u0027 https://accounts.google.com; img-src \u0027self\u0027 data: blob: https://prachat.web.app https://praehire-ai.firebaseapp.com https://www.gstatic.com https://ssl.gstatic.com https://lh3.googleusercontent.com https://*.googleusercontent.com https://*.flutterwave.com; font-src \u0027self\u0027 data: https://fonts.gstatic.com; connect-src \u0027self\u0027 https://vercel-ai-proxy-omega.vercel.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://apis.google.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://praehire-ai.firebaseapp.com https://firebasestorage.googleapis.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.ingest.us.sentry.io https://*.sentry.io https://checkout.flutterwave.com https://*.flutterwave.com; frame-src \u0027self\u0027 https://praehire-ai.firebaseapp.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://checkout.flutterwave.com https://*.flutterwave.com; worker-src \u0027self\u0027 blob:; manifest-src \u0027self\u0027; media-src \u0027self\u0027 blob: data:; upgrade-insecure-requests"
+                                                        }
+                                                    ]
+                                    },
+                                    {
+                                        "source":  "**",
+                                        "headers":  [
+                                                        {
+                                                            "key":  "Cache-Control",
+                                                            "value":  "no-cache, no-store, must-revalidate"
+                                                        },
+                                                        {
+                                                            "key":  "X-Content-Type-Options",
+                                                            "value":  "nosniff"
+                                                        },
+                                                        {
+                                                            "key":  "Referrer-Policy",
+                                                            "value":  "strict-origin-when-cross-origin"
+                                                        },
+                                                        {
+                                                            "key":  "X-Frame-Options",
+                                                            "value":  "DENY"
+                                                        },
+                                                        {
+                                                            "key":  "Permissions-Policy",
+                                                            "value":  "accelerometer=(), ambient-light-sensor=(), autoplay=(), browsing-topics=(), camera=(), magnetometer=(), usb=()"
+                                                        },
+                                                        {
+                                                            "key":  "Content-Security-Policy",
+                                                            "value":  "default-src \u0027self\u0027; base-uri \u0027self\u0027; object-src \u0027none\u0027; frame-ancestors \u0027none\u0027; form-action \u0027self\u0027 https://checkout.flutterwave.com https://*.flutterwave.com https://accounts.google.com; script-src \u0027self\u0027 \u0027unsafe-inline\u0027 https://www.gstatic.com https://apis.google.com https://accounts.google.com https://checkout.flutterwave.com https://browser.sentry-cdn.com; style-src \u0027self\u0027 \u0027unsafe-inline\u0027 https://accounts.google.com; img-src \u0027self\u0027 data: blob: https://prachat.web.app https://praehire-ai.firebaseapp.com https://www.gstatic.com https://ssl.gstatic.com https://lh3.googleusercontent.com https://*.googleusercontent.com https://*.flutterwave.com; font-src \u0027self\u0027 data: https://fonts.gstatic.com; connect-src \u0027self\u0027 https://vercel-ai-proxy-omega.vercel.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://apis.google.com https://accounts.google.com https://oauth2.googleapis.com https://www.gstatic.com https://praehire-ai.firebaseapp.com https://firebasestorage.googleapis.com https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://*.ingest.us.sentry.io https://*.sentry.io https://checkout.flutterwave.com https://*.flutterwave.com; frame-src \u0027self\u0027 https://praehire-ai.firebaseapp.com https://*.firebaseapp.com https://accounts.google.com https://apis.google.com https://checkout.flutterwave.com https://*.flutterwave.com; worker-src \u0027self\u0027 blob:; manifest-src \u0027self\u0027; media-src \u0027self\u0027 blob: data:; upgrade-insecure-requests"
+                                                        }
+                                                    ]
+                                    }
+                                ]
+                }
+}
