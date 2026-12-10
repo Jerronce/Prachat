@@ -1,4 +1,4 @@
-const CACHE_NAME = "prachat-prompt-v3";
+const CACHE_NAME = "prachat-prompt-v4";
 const CORE_ASSETS = ["/", "/index.html", "/manifest.json", "/icon.svg", "/vendor/marked.umd.js", "/vendor/purify.min.js", "/conversation.js", "/conversation.css", "/plans.js", "/theme.js"];
 
 self.addEventListener("install", (event) => {

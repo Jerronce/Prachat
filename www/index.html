@@ -1439,8 +1439,13 @@
 
 
     async function finishPayment(reference,transactionId) {
-      const result=await prachatRequest("/payments/verify",{reference,transactionId});if(result.status!=="paid")throw Error("Payment is still being checked. Please do not pay again.");
-      state.remoteAccount=result.account;saveJson(userScopedKey("pending_checkout"),null);$("conversationStatus").textContent="Your verified plan is active. Your existing notes are unchanged.";renderDashboard();return result;
+      const result=await prachatRequest("/payments/verify",{reference,transactionId});
+      if(result.status!=="paid"){$("conversationStatus").textContent="Your payment is still being checked. Please do not pay again. You can choose Check previous checkout under Plans and access.";return result;}
+      state.remoteAccount=result.account;saveJson(userScopedKey("pending_checkout"),null);
+      $("conversationStatus").textContent="Your verified plan is active. Your existing notes are unchanged.";
+      if($("paymentStatus"))$("paymentStatus").textContent="Your verified plan is active.";
+      $("accountLine").textContent=currentPlanName()+" is active. Your local notes are unchanged.";
+      renderDashboard();return result;
     }
     async function startUpgrade(productTier=PRACHAT_CARE_TIER) {
       const status=$("paymentStatus");try{
@@ -1452,9 +1457,8 @@
       }catch(e){if(status)status.textContent=e.message;else $("conversationStatus").textContent=e.message;}
     }
     async function resumeCheckout() {
-      const query=new URLSearchParams(location.search),reference=query.get("payment_ref")||query.get("tx_ref"),transactionId=query.get("transaction_id");if(!reference)return;
-      const pending=loadJson(userScopedKey("pending_checkout"),null);if(!pending||pending.reference!==reference){$("conversationStatus").textContent="This return does not match a checkout saved for your account. No access was changed. Contact support before paying again.";return;}
-      try{await finishPayment(reference,transactionId);history.replaceState(null,"",PAYMENT_TEST_MODE?"/?prachat_test=1":"/");}catch(e){$("conversationStatus").textContent=e.message+" Keep this checkout reference and contact support before paying again.";}
+      const query=new URLSearchParams(location.search),pending=loadJson(userScopedKey("pending_checkout"),null),reference=query.get("payment_ref")||query.get("tx_ref")||pending?.reference,transactionId=query.get("transaction_id");if(!reference)return;if(!pending||pending.reference!==reference){$("conversationStatus").textContent="This return does not match a checkout saved for your account. No access was changed. Contact support before paying again.";return;}
+      try{const result=await finishPayment(reference,transactionId);if(result.status==="paid")history.replaceState(null,"",PAYMENT_TEST_MODE?"/?prachat_test=1":"/");}catch(e){$("conversationStatus").textContent=e.message+" Keep this checkout reference and contact support before paying again.";}
     }
 
     let conversationFlow = null;
@@ -1494,8 +1498,8 @@
     }
     function showPlanChoices(){
       let dialog=$("planChoices");if(!dialog){dialog=document.createElement("dialog");dialog.id="planChoices";dialog.setAttribute("aria-labelledby","planChoicesTitle");document.body.append(dialog);}
-      dialog.innerHTML=`<h2 id="planChoicesTitle">Choose what suits you</h2><p>Start free. Upgrading is optional. Prices are in US dollars.</p><div class="plans-grid"><section class="plan-choice"><h3>Free</h3><p class="plan-price">$0</p><p>10 AI messages each month. Local check-ins, outlines and reports remain available.</p></section><section class="plan-choice"><h3>PraChat Care</h3><p class="plan-price">USD ${PRACHAT_CARE_PRICE_USD}<small> / month</small></p><p>200 AI messages each month in PraChat.</p><button class="btn primary" id="buyPraChat">Choose PraChat Care</button></section><section class="plan-choice"><h3>Prae Ecosystem Pass</h3><p class="plan-price">USD ${ECOSYSTEM_PRICE_USD}<small> / month</small></p><p>One verified Pass for Farad, PraeHire and PraChat, with each product’s stated limits.</p><button class="btn primary" id="buyEcosystem">Choose Ecosystem Pass</button></section></div><p>Paid access lasts 30 days after verified payment. This checkout does not start automatic renewal. Existing valid subscriptions keep their verified access. Nothing here cancels a previous plan.</p><p id="paymentStatus" class="payment-status" role="status"></p><button class="btn" id="closePlans">Keep my current plan</button>`;
-      $("closePlans").onclick=()=>dialog.close();$("buyPraChat").onclick=()=>startUpgrade(PRACHAT_CARE_TIER);$("buyEcosystem").onclick=()=>startUpgrade(ECOSYSTEM_TIER);dialog.showModal();
+      dialog.innerHTML=`<h2 id="planChoicesTitle">Choose what suits you</h2><p>Start free. Upgrading is optional. Prices are in US dollars.</p><div class="plans-grid"><section class="plan-choice"><h3>Free</h3><p class="plan-price">$0</p><p>10 AI messages each month. Local check-ins, outlines and reports remain available.</p></section><section class="plan-choice"><h3>PraChat Care</h3><p class="plan-price">USD ${PRACHAT_CARE_PRICE_USD}<small> / month</small></p><p>200 AI messages each month in PraChat.</p><button class="btn primary" id="buyPraChat">Choose PraChat Care</button></section><section class="plan-choice"><h3>Prae Ecosystem Pass</h3><p class="plan-price">USD ${ECOSYSTEM_PRICE_USD}<small> / month</small></p><p>One verified Pass for Farad, PraeHire and PraChat, with each product’s stated limits.</p><button class="btn primary" id="buyEcosystem">Choose Ecosystem Pass</button></section></div><p>Paid access lasts 30 days after verified payment. This checkout does not start automatic renewal. Your bank may open a separate verification window. Finish that step and return here. Existing valid subscriptions keep their verified access. Nothing here cancels a previous plan.</p><p id="paymentStatus" class="payment-status" role="status"></p><button class="btn" id="checkPreviousCheckout">Check previous checkout</button><button class="btn" id="closePlans">Keep my current plan</button>`;
+      $("closePlans").onclick=()=>dialog.close();$("checkPreviousCheckout").onclick=async()=>{const pending=loadJson(userScopedKey("pending_checkout"),null);if(!pending){$("paymentStatus").textContent="There is no previous checkout saved for this account on this device.";return;}try{const result=await finishPayment(pending.reference);if(result.status!=="paid")$("paymentStatus").textContent="That payment is still awaiting verification. Please do not pay again.";}catch(e){$("paymentStatus").textContent=e.message;}};$("buyPraChat").onclick=()=>startUpgrade(PRACHAT_CARE_TIER);$("buyEcosystem").onclick=()=>startUpgrade(ECOSYSTEM_TIER);dialog.showModal();
     }
     function useVoice(){
       if(voiceSession){voiceSession.abort();voiceSession=null;$("voiceInput").textContent="Use voice";$("voiceInput").setAttribute("aria-pressed","false");return;}

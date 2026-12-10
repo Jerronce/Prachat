@@ -20,7 +20,7 @@ Existing valid, unexpired canonical subscriptions with their verified payment re
 
 New paid access lasts 30 days after a server-verified hosted payment. This checkout does not create automatic recurring billing. Existing recurring settings and merchant webhooks remain untouched. Payment status, amount, currency, server reference, owner and product must match before access is granted. Duplicate verification cannot extend access twice. Shared Pass verification uses the same verified email to link an existing Farad account and preserves unrelated records.
 
-**Live new checkout is gated until both new TEST checkouts have actually been verified.** A loading page or a browser success callback is insufficient. The conversation/local tools can be released while new checkout is disabled. No claim of completed sandbox payment is made from checkout creation alone.
+**Both hosted Flutterwave TEST checkouts have been completed and independently verified by the backend:** USD 29 PraChat Care and USD 39 Ecosystem Pass. Replays did not extend access twice; the shared Pass was verified in isolated collections across both Firebase projects. Existing production profiles and subscriptions were unchanged. After those gates passed, new Live checkout was enabled with the separate `PRACHAT_PAYMENTS_VERIFIED=true` setting. The existing Live credential was validated read-only; validation created no Live checkout and charged no real money. A frontend callback alone never grants access. Pending checkout recovery works without asking someone to pay again.
 
 ## Architecture and privacy
 
