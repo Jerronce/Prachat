@@ -1,0 +1,18 @@
+{
+  "short_name": "PraChat",
+  "name": "PraChat",
+  "description": "AI recovery support, progress tracking, education, and daily rehab coaching for stroke survivors.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07111d",
+  "theme_color": "#08131f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

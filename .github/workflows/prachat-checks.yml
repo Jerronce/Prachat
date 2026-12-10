@@ -1,0 +1,24 @@
+name: PraChat conversation checks
+on:
+  push:
+    branches: [release/prachat-conversation]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:backend
+      # No provider keys, production writes, payments or deployment in CI.

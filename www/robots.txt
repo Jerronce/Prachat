@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://prachat.web.app/sitemap.xml
