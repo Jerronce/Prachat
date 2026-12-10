@@ -1355,12 +1355,17 @@
     }
 
     function renderMessages() {
-      $("messages").innerHTML = state.messages.map((message) => (
-        message.role === "assistant"
-          ? `<div class="message assistant" data-sensitive>${formatText(PraChatConversation.plain(message.text))}</div>`
-          : `<div class="message user">${formatText(message.text)}</div>`
-      )).join("");
-      $("messages").scrollTop = $("messages").scrollHeight;
+      const root=$("messages"),existing=new Map([...root.children].map(node=>[node.dataset.messageId,node])),wanted=new Set();
+      state.messages.forEach((message,index)=>{
+        if(!message.id)message.id=crypto.randomUUID();wanted.add(message.id);
+        let node=existing.get(message.id);if(!node){node=document.createElement("div");node.dataset.messageId=message.id;node.setAttribute("data-sensitive","");}
+        node.className="message "+(message.role==="assistant"?"assistant":"user");
+        const text=message.role==="assistant"?PraChatConversation.plain(message.text):String(message.text||"");
+        if(node.textContent!==text)node.textContent=text;
+        if(root.children[index]!==node)root.insertBefore(node,root.children[index]||null);
+      });
+      for(const node of [...root.children])if(!wanted.has(node.dataset.messageId))node.remove();
+      root.scrollTop=root.scrollHeight;
     }
 
     function generatePlan(event) {
