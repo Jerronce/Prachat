@@ -1,7 +1,7 @@
 import accounts from './google.cjs';import database from './store.cjs';import core from './core.cjs';import errors from './errors.cjs';import upstream from './providers.cjs';import {createHash} from 'node:crypto';
 function scoped(store,prefix){const table=name=>{if(!/^[a-z][a-z0-9_]{0,74}$/.test(name))throw Error('Invalid collection');return prefix+name;};return {get:(t,id)=>store.get(table(t),id),query:(t,f,v,l)=>store.query(table(t),f,v,l),run:fn=>store.run(tx=>fn({get:(t,id)=>tx.get(table(t),id),set:(t,id,value)=>tx.set(table(t),id,value)}))};}
 export function createHandler(input,{testOnly=false,makeService}={}){
- const origins=['https://prachat.web.app','https://prachat.firebaseapp.com'];let runtime;
+ const origins=['https://prachat.praetechnologies.online','https://prachat.web.app','https://prachat.firebaseapp.com'];let runtime;
  return async request=>{const origin=request.headers.get('Origin'),headers={'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(origins.includes(origin)?{'Access-Control-Allow-Origin':origin,Vary:'Origin'}:{})},json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
   try{
    if(origin&&!origins.includes(origin))throw new errors.Fault(403,'ORIGIN_NOT_ALLOWED','This website is not allowed.');

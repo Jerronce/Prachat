@@ -56,3 +56,6 @@ npm run build:backend
 ```
 
 The published static directory is `www` (or its byte-for-byte checked build copy `dist/hosting`). Deploy only the reviewed PraChat Hosting target; do not run the existing shared Vercel deployment command for this release. Keep current production versions for rollback. Existing private server bindings are named in the Supabase entry adapters; never copy their values into frontend files or Git.
+
+
+Public customer support: support@praetechnologies.online. Product correspondence: prachat@praetechnologies.online. The original Firebase URL and existing account identifiers remain supported.
