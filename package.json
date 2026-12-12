@@ -1,19 +1,28 @@
 {
   "name": "com.prachatai.app",
-  "displayName": "PrachatAI",
+  "displayName": "PraChat",
   "version": "1.0.0",
-  "description": "A sample Apache Cordova application that responds to the deviceready event.",
+  "description": "PraChat premium conversational assistant.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "npx http-server www -p 5173 -c-1",
+    "deploy": "npx firebase-tools deploy --only hosting",
+    "deploy:vercel": "npx vercel deploy --prod",
+    "test": "node --test tests/conversation.test.cjs tests/account-billing.test.cjs tests/http.test.mjs tests/providers.test.cjs",
+    "build": "node scripts/build.cjs",
+    "build:backend": "node scripts/build-backend.cjs"
   },
   "keywords": [
-    "ecosystem:cordova"
+    "ecosystem:cordova",
+    "firebase",
+    "assistant",
+    "prachat"
   ],
-  "author": "Apache Cordova Team",
+  "author": "Prae Technologies",
   "license": "Apache-2.0",
   "devDependencies": {
-    "cordova-android": "^14.0.1"
+    "cordova-android": "^14.0.1",
+    "esbuild": "0.28.2"
   },
   "cordova": {
     "platforms": [
