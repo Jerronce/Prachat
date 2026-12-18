@@ -18,7 +18,7 @@
     "assistant",
     "prachat"
   ],
-  "author": "Prae Technologies",
+  "author": "Prae Autonomous Systems",
   "license": "Apache-2.0",
   "devDependencies": {
     "cordova-android": "^14.0.1",

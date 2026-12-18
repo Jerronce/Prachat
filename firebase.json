@@ -1,6 +1,6 @@
 {
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.shared-candidate.rules"
   },
   "hosting": {
     "target": "prachat",
@@ -65,7 +65,7 @@
           },
           {
             "key": "Permissions-Policy",
-            "value": "accelerometer=(), ambient-light-sensor=(), autoplay=(), browsing-topics=(), camera=(), magnetometer=(), usb=()"
+            "value": "accelerometer=(self), ambient-light-sensor=(), autoplay=(), browsing-topics=(), camera=(), magnetometer=(self), usb=(), xr-spatial-tracking=(self), gamepad=(self)"
           },
           {
             "key": "Content-Security-Policy",

@@ -1,0 +1,41 @@
+rules_version = '2';
+// Shared praehire-ai candidate. Validate both products before promotion.
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signedIn(){return request.auth!=null;}
+  function own(id){return signedIn()&&request.auth.uid==id;}
+  function admin(){return signedIn()&&request.auth.token.get('admin',false)==true&&request.auth.token.get('email_verified',false)==true;}
+  function verifiedEmail(){return signedIn()&&request.auth.token.get('email_verified',false)==true&&request.auth.token.get('email','') is string?request.auth.token.get('email',''):'';}
+  function ownLegacyEmail(){return verifiedEmail()!=''&&(resource.data.get('email','')==verifiedEmail()||resource.data.get('emailLower','')==verifiedEmail());}
+  function editableProfile(){return ['uid','email','emailLower','name','fullName','displayName','photoURL','photoUrl','createdAt','updatedAt','lastLoginAt','preferences','settings','prachat'];}
+  function safeConsent(){return !('prachat' in request.resource.data)||(request.resource.data.prachat is map&&request.resource.data.prachat.keys().hasOnly(['recoveryProfile','onboarding','acceptedStrokeUse','acceptedMedicalDisclaimer','updatedAt','consentVersion','consentAcceptedAt']));}
+  function matchesOwnEmail(){return (!('email' in request.resource.data)||request.resource.data.email==request.auth.token.get('email',''))&&(!('emailLower' in request.resource.data)||request.resource.data.emailLower==request.auth.token.get('email','').lower());}
+  function safeEmailUpdate(){return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['email','emailLower'])||matchesOwnEmail();}
+  match /users/{id} {
+   allow read: if own(id)||admin()||ownLegacyEmail();
+   allow create: if own(id)&&request.resource.data.uid==id&&request.resource.data.keys().hasOnly(editableProfile().concat(['accountType']))&&request.resource.data.get('accountType','free_tier')=='free_tier'&&safeConsent()&&matchesOwnEmail();
+   allow update: if own(id)&&request.resource.data.uid==id&&resource.data.get('uid',id)==id&&request.resource.data.diff(resource.data).affectedKeys().hasOnly(editableProfile())&&safeConsent()&&safeEmailUpdate();
+   allow delete: if false;
+   match /{collection}/{document=**} {
+    allow read,write: if own(id)&&collection in ['notes','checkins','conversations','history','preferences','resumes','drafts','notifications'];
+   }
+  }
+  // Entitlements, receipts, quotas and billing records are server-owned.
+  match /subscriptions/{id} {allow read: if own(id);allow write: if false;}
+  match /payment_verifications/{id} {allow read,write: if false;}
+  match /prachat_payment_intents/{id} {allow read,write: if false;}
+  match /prachat_usage/{id} {allow read,write: if false;}
+  match /prachat_ai_requests/{id} {allow read,write: if false;}
+  match /drivers/{id} {allow read: if own(id)||admin();allow write: if false;}
+  match /trips/{id} {allow read: if signedIn()&&(resource.data.get('customerUid','')==request.auth.uid||resource.data.get('driverUid','')==request.auth.uid||admin());allow write: if false;}
+  match /interview_routes/{id} {allow read: if signedIn()&&(resource.data.get('ownerUid','')==request.auth.uid||request.auth.uid in resource.data.get('participantUids',[])||admin());allow write: if false;}
+  match /access_approvals/{email} {allow read: if admin()||(verifiedEmail()!=''&&email==verifiedEmail());allow write: if false;}
+  match /activation_requests/{id} {allow read: if admin()||ownLegacyEmail();allow write: if false;}
+  // Preserve owned legacy interview history without permitting a shared feed.
+  match /chats/{id} {
+   allow read: if signedIn()&&resource.data.get('userId','')==request.auth.uid;
+   allow create: if signedIn()&&request.resource.data.keys().hasOnly(['userId','message','sender','timestamp'])&&request.resource.data.userId==request.auth.uid&&request.resource.data.message is string&&request.resource.data.message.size()<=16000&&request.resource.data.sender in ['user','ai']&&request.resource.data.timestamp==request.time;
+   allow update,delete: if false;
+  }
+ }
+}

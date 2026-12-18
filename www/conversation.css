@@ -3,3 +3,6 @@
 .tool-menu{border:1px solid var(--line-strong);border-radius:16px;background:var(--panel);padding:8px 16px}.tool-menu>summary{min-height:48px;display:list-item;align-content:center;cursor:pointer;font-weight:650}.tool-menu .side{margin-top:12px}.disclaimer-bar{position:static;margin-top:22px;padding:14px 18px;line-height:1.6}.main-stack>.panel:first-child{padding:14px 20px}.main-stack>.panel:first-child h2{font-size:1.35rem}.main-stack>.panel:first-child .eyebrow{display:none}.main-stack>.panel:first-child p{font-size:.9rem;margin:6px 0 0}
 
 .message{white-space:pre-wrap}
+
+/* Keep normal pages scrollable; a chat pane yields at its edge. */
+html,body{min-height:100%;height:auto;overflow-y:auto}body{overscroll-behavior-y:auto}.hidden,[hidden]{display:none!important}#messages{overscroll-behavior-y:auto;max-height:60dvh}.support-questions{min-width:0;border:1px solid var(--line-strong);border-radius:14px;padding:16px;display:grid;gap:14px}.support-questions legend{font-weight:700}.support-questions label{display:grid;gap:8px}dialog{max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain}.form-grid,.app-grid,.main-stack,.panel{min-width:0}.field{max-width:100%;box-sizing:border-box}button{overflow-wrap:anywhere}@media(max-width:360px){.container{width:calc(100% - 20px)}.nav-actions{flex-wrap:wrap}.btn{max-width:100%}}

@@ -18,8 +18,9 @@ function firebaseVerifier({project,google,fetchImpl=fetch,clock=Date.now}){
   if(header.alg!=='RS256'||typeof header.kid!=='string'||!header.kid||claims.aud!==project||claims.iss!=='https://securetoken.google.com/'+project||typeof claims.sub!=='string'||!claims.sub||claims.sub.length>128||!Number.isFinite(claims.exp)||claims.exp<=now||!Number.isFinite(claims.iat)||claims.iat>now+30||!Number.isFinite(claims.auth_time)||claims.auth_time>now+30)throw Error('Invalid token');
   if(!keys||keysUntil<clock()){const response=await fetchImpl('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com',{signal:AbortSignal.timeout(8000)});if(!response.ok)throw Error('Token keys unavailable');keys=(await response.json()).keys;keysUntil=clock()+Math.min(3600,Number(response.headers.get('cache-control')?.match(/max-age=(\d+)/)?.[1])||300)*1000;}
   const jwk=keys?.find(key=>key.kid===header.kid);if(!jwk)throw Error('Unknown token key');const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);const valid=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,Buffer.from(parts[2],'base64url'),Buffer.from(parts[0]+'.'+parts[1]));if(!valid)throw Error('Invalid token signature');
-  if(checkRevoked){const user=await google.lookup(project,{localId:[claims.sub]});if(!user||user.disabled||Number(user.validSince||0)>claims.auth_time)throw Error('Revoked token');if(claims.admin===true){let current={};try{current=JSON.parse(user.customAttributes||'{}');}catch{}if(current.admin!==true)throw Error('Admin role revoked');}}
-  return {...claims,uid:claims.sub};
+  let accountCreatedAt=null;
+  if(checkRevoked){const user=await google.lookup(project,{localId:[claims.sub]});if(!user||user.disabled||Number(user.validSince||0)>claims.auth_time)throw Error('Revoked token');if(claims.admin===true){let current={};try{current=JSON.parse(user.customAttributes||'{}');}catch{}if(current.admin!==true)throw Error('Admin role revoked');}if(/^\d{1,16}$/.test(String(user.createdAt||''))&&Number.isSafeInteger(Number(user.createdAt)))accountCreatedAt=Number(user.createdAt);}
+  return {...claims,uid:claims.sub,accountCreatedAt};
  };
 }
 module.exports={googleAccess,firebaseVerifier};

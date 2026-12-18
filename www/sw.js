@@ -1,5 +1,5 @@
-const CACHE_NAME = "prachat-prompt-v4";
-const CORE_ASSETS = ["/", "/index.html", "/manifest.json", "/icon.svg", "/vendor/marked.umd.js", "/vendor/purify.min.js", "/conversation.js", "/conversation.css", "/plans.js", "/theme.js"];
+const CACHE_NAME = "prachat-prompt-v7-onboarding";
+const CORE_ASSETS = ["/", "/index.html", "/manifest.json", "/icon.svg", "/vendor/marked.umd.js", "/vendor/purify.min.js", "/conversation.js", "/conversation.css", "/plans.js", "/onboarding.js", "/theme.js", "/xr.js", "/xr-webxr.js"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

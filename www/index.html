@@ -7,7 +7,7 @@
   <meta name="description" content="PraChat provides Everyday support, clear conversations and personal notes for stroke survivors and caregivers.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://prachat.praetechnologies.online/">
-  <meta property="og:title" content="PraChat - AI Recovery Support">
+  <meta property="og:title" content="PraChat - Everyday Recovery Support">
   <meta property="og:description" content="Everyday support and personal notes for stroke survivors and caregivers.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://prachat.praetechnologies.online/">
@@ -15,7 +15,7 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icon.svg">
   <meta name="twitter:card" content="summary">
-  <title>PraChat - AI Recovery Support</title>
+  <title>PraChat - Everyday Recovery Support</title>
   <script src="https://checkout.flutterwave.com/v3.js"></script>
   <script type="application/ld+json">
     {
@@ -27,7 +27,7 @@
       "url": "https://prachat.praetechnologies.online/",
       "publisher": {
         "@type": "Organization",
-        "name": "Prae Technologies"
+        "name": "Prae Autonomous Systems"
       },
       "description": "AI recovery support, progress tracking, education, and daily rehab coaching for stroke survivors. Not medical advice."
     }
@@ -503,13 +503,15 @@
 .founder-media .media-context { font-size: .875rem; }
 .founder-media summary { cursor: pointer; font-weight: 700; padding-block: .5rem; }
   </style>
-  <link rel="stylesheet" href="/conversation.css"><script src="/conversation.js"></script><script src="/plans.js"></script>
+  <link rel="stylesheet" href="/conversation.css"><script src="/conversation.js"></script><script src="/plans.js"></script><script src="/onboarding.js"></script>
   <script src="/env.js"></script>
   <script src="/monitoring.js"></script>
   <script>window.PraeMonitoring?.init({ app: "prachat", environment: "production", release: "prachat-web@1.1.0" });</script>
+  <script src="/xr-webxr.js"></script>
+  <script src="/xr.js"></script>
   <script src="/vendor/marked.umd.js"></script>
   <script src="/vendor/purify.min.js"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "@id": "https://jerronce.github.io/#person", "name": "Jeremiah Adedurin", "alternateName": "Jerry Adedurin", "jobTitle": ["AI Engineer", "Software Engineer", "Founder & CTO of Prae Technologies", "Product Builder"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of the People"}, "hasCredential": {"@type": "EducationalOccupationalCredential", "name": "Bachelor of Science (B.Sc.) in Computer Science", "description": "Magna Cum Laude (High Honors)"}, "subjectOf": [{"@type": "Article", "name": "Stroke survivor resumes Computer Science degree through UoPeople", "url": "https://businessday.ng/news/article/stroke-survivor-resumes-computer-science-degree-through-uopeople/", "publisher": {"@type": "Organization", "name": "BusinessDay"}, "datePublished": "2026-10-23"}, {"@type": "Article", "name": "“UoPeople Was the Only University That Felt Possible”: Jeremiah A., a Computer Science Student from Nigeria", "url": "https://www.uopeople.edu/student-experience/student-life/student-stories/jeremiah-a-uopeople-student-stories/", "publisher": {"@type": "Organization", "name": "University of the People"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "@id": "https://jerronce.github.io/#person", "name": "Jeremiah Adedurin", "alternateName": "Jerry Adedurin", "jobTitle": ["AI Engineer", "Software Engineer", "Founder & CTO of Prae Autonomous Systems", "Product Builder"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of the People"}, "hasCredential": {"@type": "EducationalOccupationalCredential", "name": "Bachelor of Science (B.Sc.) in Computer Science", "description": "Magna Cum Laude (High Honors)"}, "subjectOf": [{"@type": "Article", "name": "Stroke survivor resumes Computer Science degree through UoPeople", "url": "https://businessday.ng/news/article/stroke-survivor-resumes-computer-science-degree-through-uopeople/", "publisher": {"@type": "Organization", "name": "BusinessDay"}, "datePublished": "2026-10-23"}, {"@type": "Article", "name": "“UoPeople Was the Only University That Felt Possible”: Jeremiah A., a Computer Science Student from Nigeria", "url": "https://www.uopeople.edu/student-experience/student-life/student-stories/jeremiah-a-uopeople-student-stories/", "publisher": {"@type": "Organization", "name": "University of the People"}}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#chatInput">Skip to conversation</a>
@@ -553,7 +555,7 @@
           <h2 style="margin:0;">Start with your words</h2><div class="prompt-preview"><p class="example">“Help me write a note about today.”</p><p>“Of course. How is your energy today?”</p><p class="easy-note">One small question at a time. You check each note before it is saved.</p></div>
           <div class="metric-grid">
             <div class="metric"><strong>Daily</strong><span>Recovery check-ins saved locally on your device.</span></div>
-            <div class="metric"><strong>10</strong><span>Free AI coach messages each month per account.</span></div>
+            <div class="metric"><strong>10</strong><span>Included free messages. Your account shows the allowance that applies to you.</span></div>
             <div class="metric"><strong>Plan</strong><span>Generate a simple support plan from your goals.</span></div>
             <div class="metric"><strong>Report</strong><span>Export progress notes for your own records.</span></div>
           </div>
@@ -575,8 +577,8 @@
           <button class="btn tab" id="signupTab" type="button">Sign Up</button>
         </div>
         <form id="authForm" class="form-grid">
-          <div id="signupFields" class="form-grid hidden">
-            <label>Name you would like us to use<input class="field" id="fullName" autocomplete="name" placeholder="Your full name"></label>
+          <aside class="urgent-help" role="note"><h2>Need urgent help?</h2><p>Sudden face drooping, arm weakness, trouble speaking, new vision changes or loss of balance need urgent medical help. Call your local emergency service now. Do not wait for a chat reply or answer these questions first.</p><a href="https://www.stroke.org/en/about-stroke/stroke-symptoms" target="_blank" rel="noopener noreferrer">Read the warning signs</a></aside><div id="signupFields" class="form-grid hidden">
+            <fieldset class="support-questions"><legend>A few questions before personal support</legend><p>Your answers help us choose suitable support. They cannot confirm whether someone has had a stroke. You can choose Not sure or Prefer not to say.</p><label>Who are you using PraChat for?<select class="field" name="supportRole"><option value="">Choose an answer</option><option value="survivor">My own recovery</option><option value="caregiver">Someone I care for</option><option value="learning">I want general information</option><option value="unsure">I am not sure</option></select></label><label data-stroke-question hidden>Has a health professional told you that you have had a stroke?<select class="field" name="strokeSelfReport"><option value="">Choose an answer</option><option value="yes">Yes</option><option value="no">No</option><option value="unsure">Not sure</option><option value="private">Prefer not to say</option></select></label><label>What would you like help with?<select class="field" name="supportGoal"><option value="">Choose an answer</option><option value="daily">Organizing my day</option><option value="communication">Communicating and preparing questions</option><option value="caregiving">Supporting someone else</option><option value="information">Understanding general information</option><option value="unsure">I am not sure yet</option></select></label><label class="check-row"><input type="checkbox" name="supportConsent"><span>I agree to save these answers with my account for personal support. PraChat cannot diagnose a stroke or provide emergency care. I can change my answers later.</span></label></fieldset><label>Name you would like us to use<input class="field" id="fullName" autocomplete="name" placeholder="Your full name"></label>
             <details><summary>Optional details — you can leave these blank</summary><p class="easy-note">Your account profile is saved securely with Firebase. Check-ins and conversation history stay on this device. Do not include information you do not want stored.</p><label>Age range
               <select class="field" id="ageRange">
                 <option value="">Select age range</option>
@@ -606,10 +608,10 @@
             </label>
             <label>Emergency contact name<input class="field" id="emergencyName" placeholder="Trusted person"></label>
             <label>Emergency contact phone<input class="field" id="emergencyPhone" placeholder="+1 555 000 0000"></label>
-            <label>Optional notes<textarea class="field" id="profileNotes" maxlength="900" placeholder="Anything you want PraChat to remember locally about your recovery goals."></textarea></label>
+            <label>Optional notes<textarea class="field" id="profileNotes" maxlength="900" placeholder="Optional goals saved with your account. Leave out details you do not want stored."></textarea></label>
             </details><label class="check-row">
               <input id="strokeConfirm" type="checkbox">
-              <span>I confirm this account is for a stroke survivor/patient or a caregiver supporting stroke recovery.</span>
+              <span>I understand this space is for stroke recovery support and general information.</span>
             </label>
             <label class="check-row">
               <input id="agreementConfirm" type="checkbox">
@@ -636,6 +638,7 @@
             <button class="btn small" type="button" id="backHome">Back home</button>
           </div>
           <button class="btn full" type="button" id="googleAuth">Continue with Google</button>
+          <div id="optionalSocialProviders" hidden aria-label="Other sign-in methods"></div>
           <p id="authNotice" class="notice hidden"></p>
         </form>
       </section>
@@ -646,6 +649,7 @@
         <details class="tool-menu"><summary>My notes and other tools</summary><nav class="side panel" aria-label="PraChat tools">
           <button class="btn active" data-panel="coach">Talk with PraChat</button><button class="btn" data-panel="dashboard">My progress</button>
           <button class="btn" data-panel="checkin">Write a check-in</button>
+          <button class="btn" type="button" id="openCalmSpace">Calm space (headset)</button>
           <button class="btn" type="button" id="showPlans">Plans and access</button>
           <button class="btn" data-panel="plan">My outline</button>
           <button class="btn" data-panel="report">My report</button>
@@ -657,6 +661,13 @@
             <p class="eyebrow" style="margin-bottom:10px;">Your PraChat space</p>
             <h2 id="welcomeTitle">Welcome</h2>
             <p id="accountLine">AI recovery support, progress tracking, education, and daily rehab coaching.</p>
+            <section id="emailVerificationPanel" class="notice info" aria-labelledby="emailVerificationHeading" hidden>
+              <h3 id="emailVerificationHeading">Verify your email for paid plans</h3>
+              <p>You can keep using the free tools. Use the verification link, then check your status here.</p>
+              <div class="inline-actions"><button class="btn" id="sendVerificationLink" type="button">Send verification email</button><button class="btn" id="checkVerificationStatus" type="button">Check verification status</button></div>
+              <p id="emailVerificationStatus" role="status"></p>
+            </section>
+            <p id="prachatCaps" style="color:var(--muted); font-size:13px; margin-top:6px;"></p>
           </div>
 
           <section class="panel app-panel hidden" id="dashboardPanel">
@@ -665,7 +676,7 @@
             <div class="dashboard-grid">
               <div class="stat"><strong id="totalCheckins">0</strong><span>Total check-ins</span></div>
               <div class="stat"><strong id="avgEnergy">0</strong><span>Average energy</span></div>
-              <div class="stat"><strong id="aiRemaining">10</strong><span>AI messages remaining this month</span></div>
+              <div class="stat"><strong id="aiRemaining">Checking</strong><span>Messages left in your allowance</span></div>
             </div>
             <div class="location-support" id="locationPanel">
               <strong>Optional emergency location context</strong>
@@ -701,8 +712,8 @@
 
           <section class="panel app-panel" id="coachPanel">
             <h2>What would help you today?</h2>
-            <p>You can use a few words. I’ll ask if something is unclear.</p><div class="prompt-starters"><button class="btn" data-prompt="Help me check in">Tell you about my day</button><button class="btn" data-prompt="Help me plan today">Plan a simple day</button><button class="btn" data-prompt="Show my progress">See my notes</button><button class="btn" data-prompt="Help me write a question for my care team">Find the words</button></div>
-            <div class="notice info" id="limitLine">Free plan: 10 AI messages per month per browser/device. Max input length: 1,500 characters.</div>
+            <p>You can use a few words. I’ll ask if something is unclear.</p><div class="prompt-starters"><button class="btn" data-prompt="Help me check in">Tell you about my day</button><button class="btn" data-prompt="Help me plan today">Plan a simple day</button><button class="btn" data-prompt="Show my progress">See my notes</button><button class="btn" data-prompt="Help me write a question for my care team">Find the words</button><button class="btn" type="button" id="openCalmSpace2">Calm space (headset)</button></div>
+            <div class="notice info" id="limitLine">Sign in to check your message allowance. Check-ins and notes stay available.</div>
             <div class="messages" id="messages" role="log" aria-label="Conversation with PraChat" aria-live="polite" aria-relevant="additions text"></div><div id="conversationReview" class="conversation-review" data-sensitive></div><div id="conversationChoices" class="conversation-choices" aria-label="Suggested replies"></div><p id="conversationStatus" role="status" aria-live="polite"></p>
             <form id="chatForm" class="composer">
               <label for="chatInput">Your message</label><textarea class="field" id="chatInput" maxlength="1500" placeholder="Tell me what you need…" required></textarea><div class="composer-actions"><button class="btn" type="button" id="voiceInput" aria-pressed="false">Use voice</button><button class="btn" type="button" id="readReply">Read last reply</button><button class="btn primary" id="sendChat" type="submit">Send</button></div><label class="check-row easy-note"><input type="checkbox" id="shareNotes"> Include my last five check-ins with this AI message</label><p class="easy-note">Your chat messages go to the AI service. Saved check-ins are included only if you choose this. Voice depends on your browser. You can always type instead.</p>
@@ -738,13 +749,13 @@
       </div>
     </main>
 
-<aside class="container" aria-label="About PraChat’s founder"><details class="founder-media"><summary>Founder &amp; Media</summary><p>Jeremiah Adedurin is an AI Engineer, Software Engineer, Product Builder, and Founder of Prae Technologies. He graduated from the University of the People with a Bachelor of Science (B.Sc.) in Computer Science, Magna Cum Laude (High Honors).</p><section class="founder-media" id="founder-media" aria-labelledby="founder-media-heading">
+<aside class="container" aria-label="About PraChat’s founder"><details class="founder-media"><summary>Founder &amp; Media</summary><p>Jeremiah Adedurin is an AI Engineer, Software Engineer, Product Builder, and Founder of Prae Autonomous Systems. He graduated from the University of the People with a Bachelor of Science (B.Sc.) in Computer Science, Magna Cum Laude (High Honors).</p><section class="founder-media" id="founder-media" aria-labelledby="founder-media-heading">
   <h2 id="founder-media-heading">Founder in the Media</h2>
   <div class="media-list">
     <article class="media-card">
       <p><strong>BusinessDay</strong> · <time datetime="2026-10-23">23 October 2026</time></p>
       <h3 data-historical-title>Stroke survivor resumes Computer Science degree through UoPeople</h3>
-      <p>A profile of Jeremiah Adedurin’s education and work building Prae Technologies products.</p>
+      <p>A profile of Jeremiah Adedurin’s education and work building Prae Autonomous Systems products.</p>
       <a href="https://businessday.ng/news/article/stroke-survivor-resumes-computer-science-degree-through-uopeople/" target="_blank" rel="noopener noreferrer">Read the BusinessDay feature</a>
     </article>
     <article class="media-card">
@@ -754,14 +765,14 @@
       <a href="https://www.uopeople.edu/student-experience/student-life/student-stories/jeremiah-a-uopeople-student-stories/" target="_blank" rel="noopener noreferrer">Read the university story</a>
     </article>
   </div>
-  <p class="media-context">Original headlines describe the time of publication. Jeremiah is now a B.Sc. Computer Science graduate, Magna Cum Laude (High Honors), of University of the People. These features do not imply publisher endorsement of Prae Technologies or its products.</p>
+  <p class="media-context">Original headlines describe the time of publication. Jeremiah is now a B.Sc. Computer Science graduate, Magna Cum Laude (High Honors), of University of the People. These features do not imply publisher endorsement of Prae Autonomous Systems or its products.</p>
 </section></details></aside>
     <aside class="container"><details class="panel"><summary>Your privacy and choices</summary><p>Your account profile is stored with Firebase. Check-ins, chat history, outlines and reports are stored in this browser for your account. They are not a medical record or automatic backup. Clearing browser data can remove them. Use care on shared devices.</p><p>Your chat messages are sent through our secure backend to Groq. Saved check-ins are included only when you choose that option. Voice input may use your browser’s speech service. Do not share information you do not want processed.</p><p>PraChat offers education and everyday support. It cannot diagnose, monitor you, change treatment, call for help or send messages to your care team. The Urgent help button is always available.</p></details></aside>
     <footer class="footer">
       <div class="container">
         PraChat is for stroke recovery support and education only. It is not medical advice, diagnosis, treatment,
         emergency care, or a replacement for licensed medical professionals. Need account, payment, or access help?
-        For account and product support, email <a href="mailto:support@praetechnologies.online">support@praetechnologies.online</a>. Product correspondence: <a href="mailto:prachat@praetechnologies.online">prachat@praetechnologies.online</a>. In an emergency, contact local emergency services immediately.
+        For account and product support, email <a href="mailto:support@praetechnologies.online">support@praetechnologies.online</a>. Product correspondence: <a href="mailto:support@praetechnologies.online">support@praetechnologies.online</a>. In an emergency, contact local emergency services immediately.
       </div>
     </footer>
 
@@ -780,10 +791,13 @@
       onAuthStateChanged,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
-      GoogleAuthProvider,
+      GoogleAuthProvider, OAuthProvider, GithubAuthProvider, FacebookAuthProvider, TwitterAuthProvider,
       signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       connectAuthEmulator,
       sendPasswordResetEmail,
+      sendEmailVerification,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
     import {
@@ -830,6 +844,7 @@
     if(localDemo){connectAuthEmulator(auth,"http://127.0.0.1:19099",{disableWarnings:true});connectFirestoreEmulator(db,"127.0.0.1",18080);}
     const googleProvider = new GoogleAuthProvider();
     await setPersistence(auth, browserLocalPersistence);
+    completeGoogleRedirect();
 
     const DEFAULT_WELCOME_TEXT = "Hi. I’m here to help with your day. You can tell me how you feel, ask a question, or say ‘help me check in’. We’ll take one small step at a time.";
 
@@ -950,9 +965,11 @@
     function incrementAiUsage() { /* The authenticated backend counts AI use. */ }
     function aiRemaining() { return state.remoteAccount ? state.remoteAccount.remaining : "Checking"; }
     function canSendAi() { return !state.remoteAccount || state.remoteAccount.remaining>0; }
-    async function prachatRequest(route,body) {
+    async function prachatRequest(route,body,verifiedCheckout) {
       if(!state.user)throw Error("Please sign in first.");
-      const response=await fetch(PRACHAT_API+route,{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+await state.user.getIdToken(),...(body===undefined?{}:{"Content-Type":"application/json"})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(22000)});
+      if(route==="/payments/intents"&&(!verifiedCheckout||!verifiedCheckout.sameAccount()))throw Error("Verify your email and choose your plan again.");
+      const token=verifiedCheckout?.token??await state.user.getIdToken();
+      const response=await fetch(PRACHAT_API+route,{method:body===undefined?"GET":"POST",headers:{Authorization:"Bearer "+token,...(body===undefined?{}:{"Content-Type":"application/json"})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(22000)});
       const result=await response.json().catch(()=>({}));if(!response.ok||result.ok!==true){const issue=Error(result.error?.message||"The service is unavailable. Your local tools still work.");issue.publicSafe=true;throw issue;}return result;
     }
     async function refreshAccount() { const uid=state.user?.uid,result=await prachatRequest("/account",{legacyUsage:aiUsage()});if(state.user?.uid===uid)state.remoteAccount=result; }
@@ -981,7 +998,7 @@
       $("signupFields").classList.toggle("hidden", !signup);
       $("authHeading").textContent = signup ? "Create PraChat Recovery Account" : "Login to PraChat";
       $("authSubheading").textContent = signup
-        ? "Only stroke survivors, stroke patients, or caregivers supporting stroke recovery should create an account."
+        ? "For stroke survivors, caregivers and people looking for clear information."
         : "Access your recovery support dashboard.";
       $("authSubmit").textContent = signup ? "Create Account" : "Login";
       $("googleAuth").textContent = signup ? "Continue with Google after Agreement" : "Continue with Google";
@@ -1020,6 +1037,7 @@
         ...(!existing.exists()?{accountType:"free_tier"}:{}),
         prachat: {
           recoveryProfile: profile,
+          onboarding: PraChatOnboarding.normalize(profile.onboarding),
           acceptedStrokeUse: true,
           acceptedMedicalDisclaimer: true,
           updatedAt: serverTimestamp()
@@ -1039,9 +1057,53 @@
           saveJson(`prachat_profile_${user.uid}`, profile);
         }
       } catch (error) {
-        console.warn("Profile remote load skipped:", error);
+        console.warn("Account details could not be refreshed.");
       }
       return profile;
+    }
+
+    const verificationCooldown=new Map();
+    function currentPasswordAccount() {
+      const user=state.user;
+      return user&&auth.currentUser?.uid===user.uid&&user.providerData?.some(provider=>provider.providerId==="password")?user:null;
+    }
+    function syncEmailVerificationPanel(reset=false) {
+      const user=currentPasswordAccount(),panel=$("emailVerificationPanel");
+      panel.hidden=!user||user.emailVerified===true&&state.authClaims?.email_verified===true;
+      if(reset)$("emailVerificationStatus").textContent="";
+    }
+    async function sendAccountVerification(user=currentPasswordAccount(),initial=false) {
+      const status=$("emailVerificationStatus");
+      if(!user||currentPasswordAccount()?.uid!==user.uid||user.emailVerified===true)return;
+      const issuedAt=Date.now(),blockedUntil=verificationCooldown.get(user.uid)||0;
+      if(issuedAt<blockedUntil){status.textContent="Please wait one minute before sending another verification email.";return;}
+      verificationCooldown.set(user.uid,issuedAt+60000);
+      const epoch=authEpoch;
+      const same=()=>authEpoch===epoch&&currentPasswordAccount()?.uid===user.uid;
+      status.textContent="Requesting a verification email…";
+      try {
+        await sendEmailVerification(user);
+        if(same())status.textContent=initial?"Your account is ready. Check your inbox for the verification link.":"Verification email requested. Check your inbox and spam folder.";
+      } catch {
+        if(same())status.textContent=initial?"Your account is ready. The verification email could not be sent. You can request another here.":"The verification email could not be sent. Please wait a minute and try again.";
+      }
+    }
+    async function refreshEmailVerification() {
+      const user=currentPasswordAccount();if(!user)return;
+      const epoch=authEpoch,status=$("emailVerificationStatus");
+      const same=()=>authEpoch===epoch&&currentPasswordAccount()?.uid===user.uid;
+      status.textContent="Checking verification…";
+      try {
+        await user.reload();
+        if(!same())return;
+        const result=await user.getIdTokenResult(true);
+        if(!same())return;
+        if(user.emailVerified===true&&result.claims.email_verified===true){
+          state.authClaims=result.claims;
+          syncEmailVerificationPanel();
+          $("conversationStatus").textContent="Email verified. When you’re ready, return to Plans and access.";
+        } else status.textContent="Email is not verified yet. Open the link from Firebase and try again.";
+      }catch{if(same())status.textContent="Verification status could not be checked. You can try again.";}
     }
 
     async function handleAuth(event) {
@@ -1056,30 +1118,14 @@
           const confirmPassword = $("confirmPassword").value;
           if (password.length < 6) return setNotice("Please use a stronger password.");
           if (password !== confirmPassword) return setNotice("Passwords do not match.");
-          const strokeConfirm = $("strokeConfirm").checked;
-          const agreementConfirm = $("agreementConfirm").checked;
-          if (!strokeConfirm || !agreementConfirm) {
-            return setNotice("You must confirm stroke-recovery use and accept the safety agreement before signing up.");
-          }
-          const profile = {
-            fullName: $("fullName").value.trim(),
-            ageRange: $("ageRange").value,
-            recoveryStage: $("recoveryStage").value,
-            recoveryFocus: $("recoveryFocus").value,
-            emergencyName: $("emergencyName").value.trim(),
-            emergencyPhone: $("emergencyPhone").value.trim(),
-            profileNotes: $("profileNotes").value.trim(),
-            createdAt: new Date().toISOString()
-          };
-          if (!profile.fullName) {
-            return setNotice("Please add the name you would like us to use.");
-          }
+          const profile=collectSignupProfile();
           state.registering=true;
-          let credential;try{credential=await createUserWithEmailAndPassword(auth,email,password);}catch(e){if(e.code!=="auth/email-already-in-use")throw e;credential=await signInWithEmailAndPassword(auth,email,password);}
+          let credential,created=false;try{credential=await createUserWithEmailAndPassword(auth,email,password);created=true;}catch(e){if(e.code!=="auth/email-already-in-use")throw e;credential=await signInWithEmailAndPassword(auth,email,password);}
           await saveProfile(credential.user, profile);
           state.registering=false;
           await applyAuthState(credential.user);
-          setNotice("Account created. Opening PraChat.", "success");
+          setNotice("Account ready. Opening PraChat.", "success");
+          if(created)await sendAccountVerification(credential.user,true);
         } else {
           await signInWithEmailAndPassword(auth, email, password);
         }
@@ -1088,6 +1134,16 @@
         setNotice(friendlyAuthError(error));
       }
     }
+
+
+    function bindSupportQuestions(root){const select=root.querySelector('[name="supportRole"]');if(!select)return;const sync=()=>{const active=!root.closest('[hidden],.hidden');select.required=active;root.querySelector('[name="supportGoal"]').required=active;root.querySelector('[name="supportConsent"]').required=active;const question=root.querySelector('[data-stroke-question]');question.hidden=select.value!=="survivor";const input=question.querySelector('select');input.required=active&&select.value==="survivor";input.disabled=!active||select.value!=="survivor";};select.addEventListener("change",sync);new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['hidden','class']});sync();}
+    function readSupportAnswers(root){return PraChatOnboarding.normalize({supportRole:root.querySelector('[name="supportRole"]').value,supportGoal:root.querySelector('[name="supportGoal"]').value,strokeSelfReport:root.querySelector('[name="strokeSelfReport"]').value,consent:root.querySelector('[name="supportConsent"]').checked});}
+    async function completeSupportQuestions(user){
+      if(PraChatOnboarding.valid(state.profile?.onboarding))return true;
+      const dialog=document.createElement("dialog");dialog.setAttribute("aria-label","Choose your support");dialog.innerHTML='<form>'+"<fieldset class=\"support-questions\"><legend>A few questions before personal support</legend><p>Your answers help us choose suitable support. They cannot confirm whether someone has had a stroke. You can choose Not sure or Prefer not to say.</p><label>Who are you using PraChat for?<select class=\"field\" name=\"supportRole\"><option value=\"\">Choose an answer</option><option value=\"survivor\">My own recovery</option><option value=\"caregiver\">Someone I care for</option><option value=\"learning\">I want general information</option><option value=\"unsure\">I am not sure</option></select></label><label data-stroke-question hidden>Has a health professional told you that you have had a stroke?<select class=\"field\" name=\"strokeSelfReport\"><option value=\"\">Choose an answer</option><option value=\"yes\">Yes</option><option value=\"no\">No</option><option value=\"unsure\">Not sure</option><option value=\"private\">Prefer not to say</option></select></label><label>What would you like help with?<select class=\"field\" name=\"supportGoal\"><option value=\"\">Choose an answer</option><option value=\"daily\">Organizing my day</option><option value=\"communication\">Communicating and preparing questions</option><option value=\"caregiving\">Supporting someone else</option><option value=\"information\">Understanding general information</option><option value=\"unsure\">I am not sure yet</option></select></label><label class=\"check-row\"><input type=\"checkbox\" name=\"supportConsent\"><span>I agree to save these answers with my account for personal support. PraChat cannot diagnose a stroke or provide emergency care. I can change my answers later.</span></label></fieldset>"+'<p role="status"></p><button class="btn primary" type="submit">Save my answers</button><button class="btn" type="button" data-later>Use the general tools for now</button></form>';document.body.append(dialog);bindSupportQuestions(dialog);
+      return new Promise(resolve=>{let saved=false;const form=dialog.querySelector("form");form.onsubmit=async event=>{event.preventDefault();const status=dialog.querySelector('[role="status"]');try{const onboarding=readSupportAnswers(dialog);if(auth.currentUser?.uid!==user.uid)throw Error("Please sign in again.");const profile={...(state.profile||{}),onboarding};await saveProfile(user,profile);if(auth.currentUser?.uid!==user.uid)return dialog.close();state.profile=profile;saved=true;dialog.close();}catch(error){status.textContent=error.message;}};dialog.querySelector('[data-later]').onclick=()=>dialog.close();dialog.addEventListener("close",()=>{dialog.remove();resolve(saved);},{once:true});dialog.showModal();});
+    }
+    bindSupportQuestions($("signupFields"));
 
     function collectSignupProfile() {
       const strokeConfirm = $("strokeConfirm").checked;
@@ -1111,6 +1167,64 @@
       return profile;
     }
 
+    const optInProviders = Object.freeze({
+      microsoft: {label:"Microsoft",create:()=>new OAuthProvider("microsoft.com")},
+      yahoo: {label:"Yahoo",create:()=>new OAuthProvider("yahoo.com")},
+      linkedin: {label:"LinkedIn",create:()=>new OAuthProvider("oidc.linkedin")},
+      x: {label:"X",create:()=>new TwitterAuthProvider()},
+      facebook: {label:"Facebook",create:()=>new FacebookAuthProvider()},
+      github: {label:"GitHub",create:()=>new GithubAuthProvider()}
+    });
+    function enabledSocialProviders(flags=window.env?.PRACHAT_SOCIAL_PROVIDERS) {
+      if (document.body.hasAttribute("data-prachat-app-shell") || !Array.isArray(flags)) return [];
+      return Array.from(new Set(flags.filter(key=>typeof key==="string" && Object.hasOwn(optInProviders,key))));
+    }
+    let optionalProviderPending=false;
+    async function handleOptionalProvider(key) {
+      if (optionalProviderPending || !enabledSocialProviders().includes(key)) return;
+      if (auth.currentUser) {setNotice("Sign out of the current account before choosing another sign-in method.");return;}
+      optionalProviderPending=true;
+      const signup=state.mode==="signup";
+      let savedSignup=null, returnedUid=null;
+      clearNotice();
+      try {
+        if (signup) savedSignup=collectSignupProfile();
+        state.registering=true;
+        const {user}=await signInWithPopup(auth,optInProviders[key].create());
+        returnedUid=user.uid;
+        const existing=await loadProfile(user);
+        if (!existing && !signup) {
+          await signOut(auth);
+          showAuth("signup");
+          setNotice("Please sign up and accept the safety agreement before using this sign-in method.");
+          return;
+        }
+        if (!existing) {
+          savedSignup.fullName=savedSignup.fullName||user.displayName||user.email;
+          await saveProfile(user,savedSignup);
+        }
+        state.registering=false;
+        await applyAuthState(user);
+      } catch (error) {
+        if (error?.code==="auth/account-exists-with-different-credential") setNotice("Sign in with the method you already use. No accounts were linked.");
+        else if (error?.code==="auth/popup-blocked") setNotice("Allow the sign-in window in your browser, or use your existing login method.");
+        else if (error?.code==="auth/operation-not-allowed") setNotice("That sign-in method isn’t available. Use your existing method instead.");
+        else setNotice(error instanceof Error && !error.code && !auth.currentUser ? "Check your name and safety agreement, then try again." : "Sign-in could not finish. Try your existing sign-in method.");
+        if (returnedUid && auth.currentUser?.uid===returnedUid) {try {await signOut(auth);} catch {}}
+      } finally {state.registering=false;optionalProviderPending=false;}
+    }
+    function renderOptionalProviders() {
+      const panel=$("optionalSocialProviders"),keys=enabledSocialProviders();
+      for (const key of keys) {
+        const button=document.createElement("button");
+        button.type="button";button.className="btn full";
+        button.textContent="Continue with "+optInProviders[key].label;
+        button.addEventListener("click",()=>handleOptionalProvider(key));
+        panel.append(button);
+      }
+      panel.hidden=!keys.length;
+    }
+
     async function handleGoogleAuth() {
       clearNotice();
       try {
@@ -1120,25 +1234,42 @@
         }
 
         state.registering=state.mode==="signup";
-        const credential = await signInWithPopup(auth, googleProvider);
-        const user = credential.user;
-
-        if (state.mode === "signup") {
-          signupProfile.fullName = signupProfile.fullName || user.displayName || user.email;
-          await saveProfile(user, signupProfile);
-          state.registering=false;await applyAuthState(user);
-          setNotice("Google account connected. Opening PraChat.", "success");
-          return;
+        if (state.mode === "signup" && signupProfile) {
+          sessionStorage.setItem("prachatSignupProfile", JSON.stringify(signupProfile));
         }
+        await signInWithRedirect(auth, googleProvider);
+      } catch (error) {
+        state.registering=false;setNotice(friendlyAuthError(error));
+      }
+    }
 
+    async function completeGoogleRedirect() {
+      try {
+        const result = await getRedirectResult(auth);
+        if (!result || !result.user) return;
+        const user = result.user;
+        const saved = sessionStorage.getItem("prachatSignupProfile");
+        if (saved) {
+          try {
+            const profile = JSON.parse(saved);
+            profile.fullName = profile.fullName || user.displayName || user.email;
+            await saveProfile(user, profile);
+          } catch (e) {}
+          sessionStorage.removeItem("prachatSignupProfile");
+        }
         const profile = await loadProfile(user);
+        state.registering = false;
         if (!profile && !isAdmin(user.email)) {
           await signOut(auth);
           showAuth("signup");
           setNotice("Please sign up first and accept the stroke recovery safety agreement before using Google login.");
+          return;
         }
+        await applyAuthState(user);
+        setNotice("Google account connected. Opening PraChat.", "success");
       } catch (error) {
-        state.registering=false;setNotice(friendlyAuthError(error));
+        state.registering = false;
+        setNotice(friendlyAuthError(error));
       }
     }
 
@@ -1248,7 +1379,7 @@
       $("avgEnergy").textContent = avg;
       $("aiRemaining").textContent = aiRemaining();
       renderLocationStatus();
-      $("limitLine").textContent = `${currentPlanName()}: ${aiRemaining()} of ${aiLimit()} AI messages remaining this month. Your local tools stay available.`;
+      $("limitLine").textContent = state.remoteAccount ? `${currentPlanName()}: ${aiRemaining()} of ${aiLimit()} messages left${state.remoteAccount.allowanceType==="one_time"?" in your one-time allowance":" this month"}. Your check-ins and notes stay available.` : "Checking your message allowance. Your check-ins and notes stay available.";
 
       const recent = state.checkins.slice(-5).reverse();
       $("recentCheckins").innerHTML = recent.length
@@ -1295,24 +1426,25 @@
       const chatOwnerUid=state.user?.uid;
       const localIntent=PraChatConversation.intent(input);
       const isLocal=Boolean(conversationFlow)||["checkin","plan","progress","export","plans","cancel"].includes(localIntent);
-      addMessage("user",input,{localOnly:isLocal});
+      const urgent=emergencyDetected(input) || PraChatConversation.emergency(input);
+      const submitted=addMessage("user",input,{localOnly:isLocal||urgent});
       $("chatInput").value = "";
 
-      if (emergencyDetected(input) || PraChatConversation.emergency(input)) {
+      if (urgent) {
         showConversationFlow(null);$("urgentHelpBox").classList.remove("hidden");
         addMessage("assistant",PraChatConversation.emergencyMessage,{localOnly:true});
         return;
       }
 
-      const localStart=state.messages.length;
-      if (handleConversationInput(input)) {state.messages.slice(localStart).forEach(m=>m.localOnly=true);saveJson(userScopedKey("chat_history"),state.messages);return;}
+      if (handleConversationInput(input)) return;
 
       if (!canSendAi()) {
-        addMessage("assistant", "Your AI messages are used for this month. You can still check in, make an outline and read your notes here. A paid plan is optional.");
+        addMessage("assistant", "Your included messages are used. You can still check in, make an outline and read your notes. A paid plan is optional.");
         switchPanel("coach");
         return;
       }
 
+      submitted.aiHistoryEligible=true;
       state.chatBusy = true;
       $("sendChat").disabled = true;
       addMessage("assistant", "PraChat is thinking...");
@@ -1320,7 +1452,7 @@
       try {
         const reply = await requestAi(input);
         if(state.user?.uid!==chatOwnerUid)return;
-        state.messages[thinkingIndex] = { role: "assistant", text: reply };
+        state.messages[thinkingIndex] = { role: "assistant", text: reply, aiHistoryEligible: true };
         incrementAiUsage();
       } catch (error) {
         if(state.user?.uid!==chatOwnerUid)return;
@@ -1339,23 +1471,60 @@
       }
     }
 
-    async function requestAi(prompt) {
+    async function requestAi(prompt,{omitTrailing=2}={}) {
+      if(!PraChatOnboarding.valid(state.profile?.onboarding)&&!await completeSupportQuestions(state.user))throw Error("Please answer the support questions before personal chat. You can still use the general tools.");
       const ownerUid=state.user?.uid;
-      const response=await prachatRequest("/chat",{requestId:crypto.randomUUID(),prompt,history:state.messages.slice(0,-2).filter(message=>message.localOnly!==true).slice(-6).map(message=>({role:message.role,content:String(message.text||"").slice(0,1200)})),includeCheckins:$("shareNotes").checked,checkins:$("shareNotes").checked?state.checkins.slice(-5):[]});
+      const response=await prachatRequest("/chat",{requestId:crypto.randomUUID(),prompt,history:state.messages.slice(0,-omitTrailing).filter(message=>message.aiHistoryEligible===true&&message.localOnly!==true).slice(-6).map(message=>({role:message.role,content:String(message.text||"").slice(0,1200)})),includeCheckins:$("shareNotes").checked,checkins:$("shareNotes").checked?state.checkins.slice(-5):[]});
       if(state.user?.uid!==ownerUid)throw Error("ACCOUNT_CHANGED");
       if(response.account)state.remoteAccount=response.account;
       return PraChatConversation.plain(response.text);
     }
 
-    function addMessage(role, text, {localOnly=false}={}) {
-      state.messages.push({ role, text: String(text || ""),localOnly, createdAt: new Date().toISOString() });
+    // Bridge for the calm space room. Same safety checks and limits as the chat panel.
+    window.PraChatBridge = {
+      async ask(text) {
+        const clean = String(text || "").trim().slice(0, 1500);
+        if (!clean) throw Error("Please say a few words first.");
+        if (emergencyDetected(clean) || PraChatConversation.emergency(clean)) {
+          $("urgentHelpBox").classList.remove("hidden");
+          $("urgentHelpBox").focus();
+          addMessage("assistant", PraChatConversation.emergencyMessage, { localOnly: true });
+          return PraChatConversation.emergencyMessage;
+        }
+        if (state.chatBusy) throw Error("Please wait a moment for the last reply.");
+        const submitted=addMessage("user", clean, {localOnly:false});
+        if (!canSendAi()) {
+          const message = "You have used the messages in your current allowance. You can still check in, make an outline and read your notes here. Upgrading is optional.";
+          addMessage("assistant", message, { localOnly: true });
+          return message;
+        }
+        submitted.aiHistoryEligible=true;
+        state.chatBusy = true;
+        try {
+          const reply = await requestAi(clean,{omitTrailing:1});
+          addMessage("assistant", reply, {localOnly:false,aiHistoryEligible:true});
+          renderDashboard();
+          return reply;
+        } finally {
+          state.chatBusy = false;
+        }
+      },
+      lastReply() {
+        return state.messages.filter((message) => message.role === "assistant").at(-1)?.text || "";
+      }
+    };
+
+    function addMessage(role, text, {localOnly=true,aiHistoryEligible=false}={}) {
+      const message={role, text: String(text || ""),localOnly,aiHistoryEligible,createdAt:new Date().toISOString()};
+      state.messages.push(message);
       state.messages = state.messages.slice(-80);
       saveJson(userScopedKey("chat_history"), state.messages);
       renderMessages();
+      return message;
     }
 
     function renderMessages() {
-      const root=$("messages"),existing=new Map([...root.children].map(node=>[node.dataset.messageId,node])),wanted=new Set();
+      const root=$("messages"),previousScroll=root.scrollTop,keepAtBottom=root.scrollHeight-root.clientHeight-root.scrollTop<90,existing=new Map([...root.children].map(node=>[node.dataset.messageId,node])),wanted=new Set();
       state.messages.forEach((message,index)=>{
         if(!message.id)message.id=crypto.randomUUID();wanted.add(message.id);
         let node=existing.get(message.id);if(!node){node=document.createElement("div");node.dataset.messageId=message.id;node.setAttribute("data-sensitive","");}
@@ -1365,7 +1534,7 @@
         if(root.children[index]!==node)root.insertBefore(node,root.children[index]||null);
       });
       for(const node of [...root.children])if(!wanted.has(node.dataset.messageId))node.remove();
-      root.scrollTop=root.scrollHeight;
+      if(keepAtBottom)root.scrollTop=root.scrollHeight;else root.scrollTop=previousScroll;
     }
 
     function generatePlan(event) {
@@ -1447,14 +1616,33 @@
       $("accountLine").textContent=currentPlanName()+" is active. Your local notes are unchanged.";
       renderDashboard();return result;
     }
+    let upgradePending=false;
     async function startUpgrade(productTier=PRACHAT_CARE_TIER) {
-      const status=$("paymentStatus");try{
-        if(!state.user)throw Error("Please sign in first.");
+      if (upgradePending) return;
+      upgradePending=true;
+      const status=$("paymentStatus")||$("conversationStatus");
+      try {
+        const user=state.user,epoch=authEpoch;
+        const sameAccount=()=>authEpoch===epoch&&state.user?.uid===user?.uid&&auth.currentUser?.uid===user?.uid;
+        if(!user||!sameAccount())throw Error("Please sign in first.");
         if(!PAYMENT_TEST_MODE&&!state.remoteAccount?.purchasesEnabled)throw Error("New checkout is waiting for payment checks. Your current plan remains active. You can keep using the free tools.");
+        status.textContent="Checking that your email is verified…";
+        let verified;
+        try {
+          await user.reload();
+          if(sameAccount())verified=await user.getIdTokenResult(true);
+        } catch {
+          throw Error("Email verification could not be checked. Please try again.");
+        }
+        if(!sameAccount())throw Error("Your account changed. Please choose a plan again.");
+        if(user.emailVerified!==true||verified?.claims?.email_verified!==true||typeof verified.token!=="string"||!verified.token)throw Error("Verify your email, then return here and choose your plan again.");
         status.textContent=PAYMENT_TEST_MODE?"Opening a TEST checkout. No real payment.":"Opening secure Flutterwave checkout…";
-        const result=await prachatRequest("/payments/intents",{productTier});saveJson(userScopedKey("pending_checkout"),{reference:result.reference,testOnly:result.testOnly});
+        const result=await prachatRequest("/payments/intents",{productTier},{token:verified.token,sameAccount});
+        if(!sameAccount())throw Error("Your account changed. No checkout was opened.");
+        saveJson(userScopedKey("pending_checkout"),{reference:result.reference,testOnly:result.testOnly});
         location.assign(result.url);
-      }catch(e){if(status)status.textContent=e.message;else $("conversationStatus").textContent=e.message;}
+      }catch(error){status.textContent=error.message;}
+      finally {upgradePending=false;}
     }
     async function resumeCheckout() {
       const query=new URLSearchParams(location.search),pending=loadJson(userScopedKey("pending_checkout"),null),reference=query.get("payment_ref")||query.get("tx_ref")||pending?.reference,transactionId=query.get("transaction_id");if(!reference)return;if(!pending||pending.reference!==reference){$("conversationStatus").textContent="This return does not match a checkout saved for your account. No access was changed. Contact support before paying again.";return;}
@@ -1498,7 +1686,7 @@
     }
     function showPlanChoices(){
       let dialog=$("planChoices");if(!dialog){dialog=document.createElement("dialog");dialog.id="planChoices";dialog.setAttribute("aria-labelledby","planChoicesTitle");document.body.append(dialog);}
-      dialog.innerHTML=`<h2 id="planChoicesTitle">Choose what suits you</h2><p>Start free. Upgrading is optional. Prices are in US dollars.</p><div class="plans-grid"><section class="plan-choice"><h3>Free</h3><p class="plan-price">$0</p><p>10 AI messages each month. Local check-ins, outlines and reports remain available.</p></section><section class="plan-choice"><h3>PraChat Care</h3><p class="plan-price">USD ${PRACHAT_CARE_PRICE_USD}<small> / month</small></p><p>200 AI messages each month in PraChat.</p><button class="btn primary" id="buyPraChat">Choose PraChat Care</button></section><section class="plan-choice"><h3>Prae Ecosystem Pass</h3><p class="plan-price">USD ${ECOSYSTEM_PRICE_USD}<small> / month</small></p><p>One verified Pass for Farad, PraeHire and PraChat, with each product’s stated limits.</p><button class="btn primary" id="buyEcosystem">Choose Ecosystem Pass</button></section></div><p>Paid access lasts 30 days after verified payment. This checkout does not start automatic renewal. Your bank may open a separate verification window. Finish that step and return here. Existing valid subscriptions keep their verified access. Nothing here cancels a previous plan.</p><p id="paymentStatus" class="payment-status" role="status"></p><button class="btn" id="checkPreviousCheckout">Check previous checkout</button><button class="btn" id="closePlans">Keep my current plan</button>`;
+      dialog.innerHTML=`<h2 id="planChoicesTitle">Choose what suits you</h2><p>Start free. Upgrading is optional. Prices are in US dollars.</p><div class="plans-grid"><section class="plan-choice"><h3>Free</h3><p class="plan-price">$0</p><p>${state.remoteAccount?.allowanceType==="one_time"?"10 messages as a one-time allowance. It does not renew.":"Your existing free allowance applies. Check your account for its current period."} Local check-ins, outlines and reports remain available.</p></section><section class="plan-choice"><h3>PraChat Care</h3><p class="plan-price">USD ${PRACHAT_CARE_PRICE_USD}<small> / month</small></p><p>200 AI messages each month in PraChat.</p><button class="btn primary" id="buyPraChat">Choose PraChat Care</button></section><section class="plan-choice"><h3>Prae Ecosystem Pass</h3><p class="plan-price">USD ${ECOSYSTEM_PRICE_USD}<small> / month</small></p><p>One verified Pass for Farad, PraeHire and PraChat, with each product’s stated limits.</p><button class="btn primary" id="buyEcosystem">Choose Ecosystem Pass</button></section></div><p>Paid access lasts 30 days after verified payment. This checkout does not start automatic renewal. Your bank may open a separate verification window. Finish that step and return here. Existing valid subscriptions keep their verified access. Nothing here cancels a previous plan.</p><p id="paymentStatus" class="payment-status" role="status"></p><button class="btn" id="checkPreviousCheckout">Check previous checkout</button><button class="btn" id="closePlans">Keep my current plan</button>`;
       $("closePlans").onclick=()=>dialog.close();$("checkPreviousCheckout").onclick=async()=>{const pending=loadJson(userScopedKey("pending_checkout"),null);if(!pending){$("paymentStatus").textContent="There is no previous checkout saved for this account on this device.";return;}try{const result=await finishPayment(pending.reference);if(result.status!=="paid")$("paymentStatus").textContent="That payment is still awaiting verification. Please do not pay again.";}catch(e){$("paymentStatus").textContent=e.message;}};$("buyPraChat").onclick=()=>startUpgrade(PRACHAT_CARE_TIER);$("buyEcosystem").onclick=()=>startUpgrade(ECOSYSTEM_TIER);dialog.showModal();
     }
     function useVoice(){
@@ -1556,8 +1744,62 @@
     document.querySelectorAll("[data-show-auth]").forEach((button) => {
       button.addEventListener("click", () => showAuth(button.dataset.showAuth));
     });
+    // Calm space: a still room with big text, slow motion and a clear exit.
+    function openCalmSpace() {
+      if (!state.user) {
+        showAuth("login");
+        setNotice("Please sign in to use the calm space.");
+        return;
+      }
+      if (!window.PraeXR) {
+        $("conversationStatus").textContent = "The calm space did not load. Reload the page and try again.";
+        return;
+      }
+      window.PraeXR.open({
+        mode: "calm",
+        stereo: "mono",
+        badge: "CALM SPACE",
+        scene: "lounge",
+        title: "Calm space",
+        subtitle: "A still room, one idea at a time. Nothing moves quickly here.",
+        instructions: "You do not need to move around. Look slowly or not at all. Tap the screen for big controls. You can choose the quiet lounge or the garden window. A two-eye headset view is there only if you want it.",
+        disclaimer: "PraChat gives general recovery support and education only. It is not medical advice, diagnosis, treatment or emergency care. It is not clinically validated rehabilitation and does not replace a doctor, therapist or nurse, and it cannot call for help.",
+        initialBoard: "Take your time. Say one small thing you would like help with today.",
+        startLabel: "Enter the calm space",
+        pauseNote: "Nothing is urgent here. Choose one action, speak, type in the box, or leave at any time. The normal chat screen is always one tap away.",
+        actions: [
+          { id: "voice", label: "Say a prompt", primary: true },
+          { id: "read", label: "Read my last reply" },
+          { id: "checkin", label: "Open my check-in" },
+          { id: "urgent", label: "Urgent help" }
+        ],
+        onStart: async () => "Take your time. Say one small thing you would like help with today.",
+        onVoice: async (text) => window.PraChatBridge.ask(text),
+        onAction: (id) => {
+          if (id === "read") {
+            const last = window.PraChatBridge.lastReply();
+            if (last) {
+              window.PraeXR.setBoard(last);
+              window.PraeXR.say(last);
+            } else {
+              window.PraeXR.toast("There is no reply to read yet.");
+            }
+          } else if (id === "checkin") {
+            window.PraeXR.close();
+            switchPanel("checkin");
+          } else if (id === "urgent") {
+            $("urgentHelpBox").classList.remove("hidden");
+            $("urgentHelpBox").focus();
+          }
+        }
+      });
+    }
+    $("openCalmSpace")?.addEventListener("click", openCalmSpace);
+    $("openCalmSpace2")?.addEventListener("click", openCalmSpace);
+
     $("emergencyHelp").addEventListener("click",()=>{ const box=$("urgentHelpBox"); box.classList.remove("hidden"); box.focus(); });
     $("closeUrgent").addEventListener("click",()=>$("urgentHelpBox").classList.add("hidden"));
+    const editSupport=document.createElement("button");editSupport.type="button";editSupport.className="btn";editSupport.textContent="Change my support answers";editSupport.onclick=async()=>{if(!state.user)return;const old=state.profile?.onboarding;if(state.profile)state.profile.onboarding=null;const saved=await completeSupportQuestions(state.user);if(!saved&&state.profile)state.profile.onboarding=old;};$("accountLine").after(editSupport);
     $("showPlans").addEventListener("click",showPlanChoices);
     document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>submitWords(button.dataset.prompt)));
     $("voiceInput").addEventListener("click",useVoice);
@@ -1568,7 +1810,10 @@
     $("backHome").addEventListener("click", () => showOnly("landing"));
     $("forgotPassword").addEventListener("click", forgotPassword);
     $("googleAuth").addEventListener("click", handleGoogleAuth);
+    renderOptionalProviders();
     $("authForm").addEventListener("submit", handleAuth);
+    $("sendVerificationLink").addEventListener("click",()=>sendAccountVerification());
+    $("checkVerificationStatus").addEventListener("click",refreshEmailVerification);
     document.querySelectorAll("[data-toggle-password]").forEach((button) => {
       button.addEventListener("click", () => {
         const input = $(button.dataset.togglePassword);
@@ -1603,6 +1848,8 @@
       // Determine whether this is a different account than the previous one.
       const previousUid = state.user?.uid || null;
       state.user = user;
+      if(previousUid&&previousUid!==user?.uid)verificationCooldown.delete(previousUid);
+      syncEmailVerificationPanel(true);
 
       if (!user) {
         // Logout: clear all per-user UI state so a next login starts fresh.
@@ -1631,7 +1878,7 @@
         return;
       }
       if (isAdmin(user.email) && !state.profile) {
-        state.profile = { fullName: "Jerry Adedurin", recoveryStage: "Admin", recoveryFocus: "PraChat system oversight" };
+        state.profile = {fullName:user.displayName||"Member",recoveryStage:"",recoveryFocus:""};
         saveJson(`prachat_profile_${user.uid}`, state.profile);
       }
       state.remoteAccount=null;
@@ -1642,6 +1889,8 @@
       if(epoch!==authEpoch)return;
       $("planOutput").textContent=loadJson(userScopedKey("support_plan"),"Your saved outline will appear here.");
       openApp();
+      if(!PraChatOnboarding.valid(state.profile?.onboarding))await completeSupportQuestions(user);
+      if(epoch!==authEpoch)return;
       if(PAYMENT_TEST_MODE)$("conversationStatus").textContent="Owner TEST mode. Payments and allowances here are isolated from production.";
       await resumeCheckout();
     }
@@ -1655,6 +1904,20 @@
       });
     }
   </script>
+<script>
+(function(){
+  const el=document.getElementById('prachatCaps');
+  if(!el)return;
+  const caps=[];
+  if('xr' in navigator){
+    navigator.xr.isSessionSupported('immersive-vr').then(function(v){if(v)caps.push('VR');}).catch(function(){});
+    navigator.xr.isSessionSupported('immersive-ar').then(function(v){if(v)caps.push('AR');}).catch(function(){});
+  }
+  if(window.DeviceOrientationEvent)caps.push('Gyroscope');
+  if(navigator.getGamepads)caps.push('Remote/Gamepad');
+  setTimeout(function(){el.textContent='Your device supports: '+(caps.length?caps.join(', '):'standard screen')+'.';},500);
+})();
+</script>
 </body>
 </html>
 

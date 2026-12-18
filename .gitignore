@@ -37,3 +37,9 @@ supabase-dist/
 !.env.example
 *.pem
 *.key
+
+# Signing keys
+*.jks
+*.keystore
+keystore.properties
+release-signing.properties
