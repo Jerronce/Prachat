@@ -1,0 +1,24 @@
+name: Prae future store upload - prachat
+on:
+  workflow_dispatch:
+    inputs:
+      destination:
+        type: choice
+        options: [meta-draft, play-draft, apple-upload]
+        default: meta-draft
+        required: true
+      source_run:
+        description: Successful trusted native CI run ID
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  upload:
+    uses: Jerronce/Farad-App/.github/workflows/prae-store-core.yml@5cb7140d62f522cc3bfe536b86b960044582dca2
+    with:
+      product: prachat
+      control_ref: 5cb7140d62f522cc3bfe536b86b960044582dca2
+      destination: ${{ inputs.destination }}
+      source_run: ${{ inputs.source_run }}

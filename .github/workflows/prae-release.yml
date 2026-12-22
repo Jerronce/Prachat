@@ -1,0 +1,36 @@
+name: Prae approved website release - prachat
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [inspect, preview, live, rollback]
+        default: inspect
+        required: true
+      source_run:
+        description: Successful Prae CI run ID for this product
+        type: string
+        required: true
+        default: '0'
+      from_version:
+        description: Exact current Hosting version for rollback only
+        type: string
+        default: ''
+      rollback_version:
+        description: Exact retained same-site finalized version for rollback only
+        type: string
+        default: ''
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+jobs:
+  approved-release:
+    uses: Jerronce/Farad-App/.github/workflows/prae-hosting-core.yml@5cb7140d62f522cc3bfe536b86b960044582dca2
+    with:
+      product: prachat
+      control_ref: 5cb7140d62f522cc3bfe536b86b960044582dca2
+      action: ${{ inputs.action }}
+      source_run: ${{ inputs.source_run }}
+      from_version: ${{ inputs.from_version }}
+      rollback_version: ${{ inputs.rollback_version }}
