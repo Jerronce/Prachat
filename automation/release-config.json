@@ -2,7 +2,7 @@
   "product": "prachat",
   "repository": "Jerronce/Prachat",
   "sourceBranch": "release/prachat-conversation",
-  "controlCommit": "5cb7140d62f522cc3bfe536b86b960044582dca2",
+  "controlCommit": "ef7a7e882938f4fc27e74e7fcc9980bb5a980997",
   "productionRequiresOwnerApproval": true,
   "storeUploadsEnabled": false
 }
