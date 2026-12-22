@@ -16,9 +16,9 @@ permissions:
   actions: read
 jobs:
   upload:
-    uses: Jerronce/Farad-App/.github/workflows/prae-store-core.yml@ef7a7e882938f4fc27e74e7fcc9980bb5a980997
+    uses: Jerronce/Farad-App/.github/workflows/prae-store-core.yml@cc23a372975c1a0c973d05d744e54edb92388559
     with:
       product: prachat
-      control_ref: ef7a7e882938f4fc27e74e7fcc9980bb5a980997
+      control_ref: cc23a372975c1a0c973d05d744e54edb92388559
       destination: ${{ inputs.destination }}
       source_run: ${{ inputs.source_run }}
