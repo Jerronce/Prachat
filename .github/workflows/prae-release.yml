@@ -26,10 +26,10 @@ permissions:
   id-token: write
 jobs:
   approved-release:
-    uses: Jerronce/Farad-App/.github/workflows/prae-hosting-core.yml@cc23a372975c1a0c973d05d744e54edb92388559
+    uses: Jerronce/Farad-App/.github/workflows/prae-hosting-core.yml@2b253420b29b5605afd4af53187848adc7aaa10c
     with:
       product: prachat
-      control_ref: cc23a372975c1a0c973d05d744e54edb92388559
+      control_ref: 2b253420b29b5605afd4af53187848adc7aaa10c
       action: ${{ inputs.action }}
       source_run: ${{ inputs.source_run }}
       from_version: ${{ inputs.from_version }}

@@ -11,10 +11,10 @@ concurrency:
   cancel-in-progress: true
 jobs:
   checks:
-    uses: Jerronce/Farad-App/.github/workflows/prae-ci-core.yml@cc23a372975c1a0c973d05d744e54edb92388559
+    uses: Jerronce/Farad-App/.github/workflows/prae-ci-core.yml@2b253420b29b5605afd4af53187848adc7aaa10c
     with:
       product: prachat
-      control_ref: cc23a372975c1a0c973d05d744e54edb92388559
+      control_ref: 2b253420b29b5605afd4af53187848adc7aaa10c
       source_head: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
       source_base: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
   hosting-identity-check:
@@ -24,10 +24,10 @@ jobs:
       contents: read
       actions: read
       id-token: write
-    uses: Jerronce/Farad-App/.github/workflows/prae-hosting-core.yml@cc23a372975c1a0c973d05d744e54edb92388559
+    uses: Jerronce/Farad-App/.github/workflows/prae-hosting-core.yml@2b253420b29b5605afd4af53187848adc7aaa10c
     with:
       product: prachat
-      control_ref: cc23a372975c1a0c973d05d744e54edb92388559
+      control_ref: 2b253420b29b5605afd4af53187848adc7aaa10c
       action: inspect
       source_run: '0'
   failure-notification:
@@ -42,7 +42,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: Jerronce/Farad-App
-          ref: cc23a372975c1a0c973d05d744e54edb92388559
+          ref: 2b253420b29b5605afd4af53187848adc7aaa10c
           path: control
           persist-credentials: false
       - name: Send metadata-only GitHub issue alert
