@@ -1,0 +1,9 @@
+﻿window.env = window.env || {
+  SENTRY_DSN: "https://dd4cd2c5959c719ee42992798aef9083@o4511594457137152.ingest.us.sentry.io/4511594642538496",
+  SENTRY_ENVIRONMENT: "production",
+  SENTRY_RELEASE: "prachat-web@1.0.0",
+  SENTRY_TRACES_SAMPLE_RATE: "0.05",
+  SENTRY_REPLAYS_SESSION_SAMPLE_RATE: "0",
+  SENTRY_REPLAYS_ON_ERROR_SAMPLE_RATE: "0",
+  PRACHAT_SOCIAL_PROVIDERS: ["facebook", "github", "yahoo"]
+};

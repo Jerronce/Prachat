@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "praehire-ai"
+  },
+  "targets": {
+    "praehire-ai": {
+      "hosting": {
+        "prachat": [
+          "prachat"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

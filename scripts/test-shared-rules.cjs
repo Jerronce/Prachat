@@ -1,0 +1,1 @@
+const cp=require('node:child_process');if(!process.env.FIRESTORE_EMULATOR_HOST)throw Error('Use the local Firebase emulator.');const r=cp.spawnSync(process.execPath,['--test','tests/shared-rules.test.cjs'],{cwd:require('node:path').resolve(__dirname,'..'),env:process.env,stdio:'inherit'});process.exitCode=r.status||0;
