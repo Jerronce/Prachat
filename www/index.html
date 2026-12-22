@@ -512,6 +512,7 @@
   <script src="/vendor/marked.umd.js"></script>
   <script src="/vendor/purify.min.js"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "@id": "https://jerronce.github.io/#person", "name": "Jeremiah Adedurin", "alternateName": "Jerry Adedurin", "jobTitle": ["AI Engineer", "Software Engineer", "Founder & CTO of Prae Autonomous Systems", "Product Builder"], "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of the People"}, "hasCredential": {"@type": "EducationalOccupationalCredential", "name": "Bachelor of Science (B.Sc.) in Computer Science", "description": "Magna Cum Laude (High Honors)"}, "subjectOf": [{"@type": "Article", "name": "Stroke survivor resumes Computer Science degree through UoPeople", "url": "https://businessday.ng/news/article/stroke-survivor-resumes-computer-science-degree-through-uopeople/", "publisher": {"@type": "Organization", "name": "BusinessDay"}, "datePublished": "2026-10-23"}, {"@type": "Article", "name": "“UoPeople Was the Only University That Felt Possible”: Jeremiah A., a Computer Science Student from Nigeria", "url": "https://www.uopeople.edu/student-experience/student-life/student-stories/jeremiah-a-uopeople-student-stories/", "publisher": {"@type": "Organization", "name": "University of the People"}}]}</script>
+<link rel="stylesheet" href="/intro.css">
 </head>
 <body>
   <a class="skip-link" href="#chatInput">Skip to conversation</a>
@@ -1848,6 +1849,7 @@
       // Determine whether this is a different account than the previous one.
       const previousUid = state.user?.uid || null;
       state.user = user;
+      window.dispatchEvent(new CustomEvent('prae-account-change')); 
       if(previousUid&&previousUid!==user?.uid)verificationCooldown.delete(previousUid);
       syncEmailVerificationPanel(true);
 
@@ -1918,6 +1920,7 @@
   setTimeout(function(){el.textContent='Your device supports: '+(caps.length?caps.join(', '):'standard screen')+'.';},500);
 })();
 </script>
+<script type="module">import {mountIntro} from './intro.mjs';const trial=mountIntro({host:document.querySelector('#landing'),product:'prachat',title:'Ask a general question',signIn:()=>document.querySelector('[data-show-auth=signup]')?.click(),signedIn:()=>!document.querySelector('#appScreen').classList.contains('hidden')});</script>
 </body>
 </html>
 
